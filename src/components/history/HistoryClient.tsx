@@ -1,0 +1,276 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { RevealOnScroll } from "@/components/shared/RevealOnScroll";
+import { EmptyState, LoadingSkeleton } from "@/components/shared/StateViews";
+import { EXPERIENCE_LEVEL_LABEL, LEARNING_STATUS_LABEL } from "@/lib/constants";
+import { getLocalProgressRepository } from "@/lib/repositories";
+import type {
+  LearningStatus,
+  RoleSummary,
+  SavedAnalysis,
+  SkillDefinition,
+} from "@/lib/types";
+
+interface HistoryClientProps {
+  roles: RoleSummary[];
+  skills: SkillDefinition[];
+  activeVersionTag: string;
+}
+
+export function HistoryClient({
+  roles,
+  skills,
+  activeVersionTag,
+}: HistoryClientProps) {
+  const [analyses, setAnalyses] = useState<SavedAnalysis[]>([]);
+  const [progress, setProgress] = useState<Record<string, LearningStatus>>({});
+  const [loaded, setLoaded] = useState(false);
+
+  const roleNameMap = useMemo(
+    () => new Map(roles.map((r) => [r.slug, r.name])),
+    [roles]
+  );
+  const skillNameMap = useMemo(
+    () => new Map(skills.map((s) => [s.id, s.name])),
+    [skills]
+  );
+
+  useEffect(() => {
+    const repo = getLocalProgressRepository();
+    void Promise.all([repo.listSavedAnalyses(), repo.getLearningProgress()]).then(
+      ([savedList, savedProgress]) => {
+        setAnalyses(savedList);
+        setProgress(savedProgress);
+        setLoaded(true);
+      }
+    );
+  }, []);
+
+  async function handleDelete(id: string) {
+    await getLocalProgressRepository().deleteAnalysis(id);
+    setAnalyses((prev) => prev.filter((item) => item.id !== id));
+  }
+
+  async function handleStatusChange(skillId: string, status: LearningStatus) {
+    setProgress((prev) => ({ ...prev, [skillId]: status }));
+    await getLocalProgressRepository().setSkillProgress(skillId, status);
+  }
+
+  const trackedSkills = useMemo(
+    () =>
+      Object.entries(progress)
+        .filter(([, status]) => status !== "todo")
+        .sort((a, b) => (a[1] === "done" ? -1 : b[1] === "done" ? 1 : 0)),
+    [progress]
+  );
+
+  const doneCount = trackedSkills.filter(([, st]) => st === "done").length;
+  const inProgressCount = trackedSkills.filter(
+    ([, st]) => st === "in_progress"
+  ).length;
+
+  if (!loaded) {
+    return <LoadingSkeleton label="Memuat riwayat analisis lokal..." />;
+  }
+
+  return (
+    <div className="space-y-8">
+      <p className="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+        Data riwayat dan progres belajarmu{" "}
+        <strong className="font-semibold text-[var(--color-ink)]">
+          tersimpan di browser perangkat ini
+        </strong>{" "}
+        tanpa perlu login.
+      </p>
+
+      <RevealOnScroll>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.45fr_1fr] lg:items-start">
+          <section
+            aria-label="Daftar analisis tersimpan"
+            className="stage-panel p-4 sm:p-6 space-y-4"
+          >
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-lg font-medium text-[var(--color-ink)]">
+              Riwayat Analisis ({analyses.length})
+            </h2>
+            <Link href="/analyzer" className="btn-secondary">
+              Analisis Baru
+            </Link>
+          </div>
+
+          {analyses.length === 0 ? (
+            <EmptyState
+              title="Belum ada analisis yang disimpan"
+              description="Jalankan analisis skill atau CV lalu tekan tombol Simpan Hasil Analisis agar bisa dibandingkan kembali nanti."
+              action={
+                <Link href="/analyzer" className="btn-primary">
+                  Buka Analyzer
+                </Link>
+              }
+            />
+          ) : (
+            <ul className="space-y-3">
+              {analyses.map((item) => {
+                const roleName =
+                  roleNameMap.get(item.roleSlug) ?? item.roleSlug;
+                const reopenParams = new URLSearchParams({
+                  role: item.roleSlug,
+                  level: item.experienceLevel,
+                  source: item.inputSource,
+                  savedScore: String(item.matchScore),
+                  savedVersion: item.snapshotVersionTag,
+                });
+                if (item.userSkills.length > 0) {
+                  reopenParams.set("skills", item.userSkills.join(","));
+                }
+                const isOutdated = item.snapshotVersionTag !== activeVersionTag;
+
+                return (
+                  <li
+                    key={item.id}
+                    className="group relative overflow-hidden surface-card-elevated p-5 space-y-3 transition-colors duration-200 hover:bg-[var(--color-surface-subtle)]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-[var(--color-accent)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+                    />
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <h3 className="text-base font-semibold text-[var(--color-ink)]">
+                          {roleName}
+                        </h3>
+                        <p className="text-xs text-[var(--color-ink-muted)]">
+                          {EXPERIENCE_LEVEL_LABEL[item.experienceLevel]} · Input{" "}
+                          {item.inputSource === "cv" ? "CV" : "Manual"} ·{" "}
+                          {new Intl.DateTimeFormat("id-ID", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          }).format(new Date(item.createdAt))}
+                        </p>
+                      </div>
+
+                      <div className="text-right">
+                        <span className="font-mono text-2xl font-semibold text-[var(--color-ink)] tabular-nums">
+                          {item.matchScore}%
+                        </span>
+                        <span className="block text-[11px] text-[var(--color-ink-muted)]">
+                          {item.userSkills.length} skill dicatat
+                        </span>
+                      </div>
+                    </div>
+
+                    {item.topMissingSkillNames.length > 0 && (
+                      <p className="text-xs text-[var(--color-ink-secondary)]">
+                        Prioritas utama saat itu:{" "}
+                        <span className="font-medium text-[var(--color-ink)]">
+                          {item.topMissingSkillNames.join(", ")}
+                        </span>
+                      </p>
+                    )}
+
+                    {isOutdated && (
+                      <p className="text-[11px] text-[var(--color-status-progress-ink)]">
+                        Data lowongan sudah diperbarui. Membuka ulang akan
+                        menghitung ulang skormu dengan data terbaru.
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <Link
+                        href={`/analyzer?${reopenParams.toString()}`}
+                        className="btn-primary"
+                      >
+                        Buka Ulang
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(item.id)}
+                        className="btn-secondary text-[var(--color-accent-soft-ink)]"
+                      >
+                        Hapus
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <section
+          aria-label="Ringkasan progres belajar"
+          className="surface-card-elevated p-5 sm:p-6 space-y-5 lg:sticky lg:top-20"
+        >
+          <div className="space-y-1">
+            <h2 className="text-lg font-medium text-[var(--color-ink)]">
+              Progres Belajar
+            </h2>
+            <p className="text-xs text-[var(--color-ink-muted)]">
+              Rekap seluruh skill yang sedang dipelajari atau sudah dikuasai.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-[16px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] p-4">
+              <p className="font-mono text-2xl font-semibold text-[var(--color-status-done-ink)] tabular-nums">
+                {doneCount}
+              </p>
+              <p className="mt-1 text-xs font-medium text-[var(--color-status-done-ink)]">
+                Sudah Dikuasai
+              </p>
+            </div>
+            <div className="rounded-[16px] border border-[#f2d7a4] bg-[var(--color-status-progress-bg)] p-4">
+              <p className="font-mono text-2xl font-semibold text-[var(--color-status-progress-ink)] tabular-nums">
+                {inProgressCount}
+              </p>
+              <p className="mt-1 text-xs font-medium text-[var(--color-status-progress-ink)]">
+                Sedang Dipelajari
+              </p>
+            </div>
+          </div>
+
+          {trackedSkills.length === 0 ? (
+            <p className="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+              Belum ada progres belajar tercatat. Tandai skill pada halaman
+              Analyzer untuk memantau perkembanganmu di sini.
+            </p>
+          ) : (
+            <ul className="divide-y divide-[var(--color-border)]">
+              {trackedSkills.map(([skillId, status]) => (
+                <li
+                  key={skillId}
+                  className="flex flex-wrap items-center justify-between gap-2 py-3"
+                >
+                  <div>
+                    <p className="text-sm font-medium text-[var(--color-ink)]">
+                      {skillNameMap.get(skillId) ?? skillId}
+                    </p>
+                    <p className="text-xs text-[var(--color-ink-muted)]">
+                      {LEARNING_STATUS_LABEL[status]}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void handleStatusChange(
+                        skillId,
+                        status === "done" ? "in_progress" : "done"
+                      )
+                    }
+                    className="btn-secondary min-h-[38px] px-3 text-xs"
+                  >
+                    {status === "done" ? "Ubah ke Dipelajari" : "Tandai Dikuasai"}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        </div>
+      </RevealOnScroll>
+    </div>
+  );
+}

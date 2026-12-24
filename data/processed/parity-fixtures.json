@@ -1,0 +1,394 @@
+[
+  {
+    "name": "data-analyst-entry-cv",
+    "roleSlug": "data-analyst",
+    "experienceLevel": "entry",
+    "cvText": "Pengalaman proyek menggunakan SQL, Microsoft Excel (Pivot Table), dan Google Sheets untuk laporan.",
+    "expectedSkillIds": [
+      "excel",
+      "sql"
+    ],
+    "expectedBenchmarkIds": [
+      "sql",
+      "statistics",
+      "python",
+      "excel",
+      "problem-solving",
+      "looker-studio",
+      "data-visualization",
+      "tableau",
+      "communication",
+      "google-analytics",
+      "data-cleaning",
+      "pandas",
+      "collaboration",
+      "postgresql"
+    ],
+    "expectedUsedSmallCohortFallback": false,
+    "expectedMatchScore": 23,
+    "expectedMissingOrder": [
+      {
+        "skillId": "statistics",
+        "stage": 1
+      },
+      {
+        "skillId": "python",
+        "stage": 1
+      },
+      {
+        "skillId": "problem-solving",
+        "stage": 1
+      },
+      {
+        "skillId": "data-visualization",
+        "stage": 1
+      },
+      {
+        "skillId": "looker-studio",
+        "stage": 1
+      },
+      {
+        "skillId": "tableau",
+        "stage": 1
+      },
+      {
+        "skillId": "communication",
+        "stage": 1
+      },
+      {
+        "skillId": "data-cleaning",
+        "stage": 2
+      },
+      {
+        "skillId": "google-analytics",
+        "stage": 2
+      },
+      {
+        "skillId": "pandas",
+        "stage": 3
+      },
+      {
+        "skillId": "collaboration",
+        "stage": 3
+      },
+      {
+        "skillId": "postgresql",
+        "stage": 3
+      }
+    ]
+  },
+  {
+    "name": "frontend-junior-aliases",
+    "roleSlug": "frontend-developer",
+    "experienceLevel": "junior",
+    "cvText": "Menguasai HTML5, CSS3, JavaScript, React.js, TailwindCSS, dan GitHub. Good team player.",
+    "expectedSkillIds": [
+      "css",
+      "git",
+      "html",
+      "javascript",
+      "react",
+      "tailwind"
+    ],
+    "expectedBenchmarkIds": [
+      "css",
+      "react",
+      "javascript",
+      "responsive-design",
+      "html",
+      "typescript",
+      "git",
+      "nextjs",
+      "rest-api",
+      "tailwind",
+      "collaboration",
+      "vue",
+      "redux",
+      "figma"
+    ],
+    "expectedUsedSmallCohortFallback": false,
+    "expectedMatchScore": 51,
+    "expectedMissingOrder": [
+      {
+        "skillId": "responsive-design",
+        "stage": 1
+      },
+      {
+        "skillId": "typescript",
+        "stage": 1
+      },
+      {
+        "skillId": "rest-api",
+        "stage": 1
+      },
+      {
+        "skillId": "nextjs",
+        "stage": 1
+      },
+      {
+        "skillId": "collaboration",
+        "stage": 1
+      },
+      {
+        "skillId": "figma",
+        "stage": 2
+      },
+      {
+        "skillId": "vue",
+        "stage": 2
+      },
+      {
+        "skillId": "redux",
+        "stage": 2
+      }
+    ]
+  },
+  {
+    "name": "backend-mid-symbols",
+    "roleSlug": "backend-developer",
+    "experienceLevel": "mid",
+    "cvText": "Backend API Engineer: Go, NodeJS, Postgres, Docker, RESTful API, C++, C#, dan .NET.",
+    "expectedSkillIds": [
+      "cpp",
+      "csharp",
+      "docker",
+      "dotnet",
+      "go",
+      "nodejs",
+      "postgresql",
+      "rest-api"
+    ],
+    "expectedBenchmarkIds": [
+      "sql",
+      "docker",
+      "microservices",
+      "nodejs",
+      "rest-api",
+      "cicd",
+      "aws",
+      "postgresql",
+      "git",
+      "redis",
+      "spring-boot",
+      "go",
+      "web-security",
+      "jest-vitest",
+      "java",
+      "mongodb",
+      "problem-solving",
+      "collaboration",
+      "dotnet",
+      "nestjs"
+    ],
+    "expectedUsedSmallCohortFallback": false,
+    "expectedMatchScore": 35,
+    "expectedMissingOrder": [
+      {
+        "skillId": "sql",
+        "stage": 1
+      },
+      {
+        "skillId": "microservices",
+        "stage": 1
+      },
+      {
+        "skillId": "cicd",
+        "stage": 1
+      },
+      {
+        "skillId": "git",
+        "stage": 1
+      },
+      {
+        "skillId": "aws",
+        "stage": 1
+      },
+      {
+        "skillId": "redis",
+        "stage": 1
+      },
+      {
+        "skillId": "jest-vitest",
+        "stage": 2
+      },
+      {
+        "skillId": "spring-boot",
+        "stage": 2
+      },
+      {
+        "skillId": "web-security",
+        "stage": 2
+      },
+      {
+        "skillId": "java",
+        "stage": 2
+      },
+      {
+        "skillId": "mongodb",
+        "stage": 2
+      },
+      {
+        "skillId": "problem-solving",
+        "stage": 3
+      },
+      {
+        "skillId": "collaboration",
+        "stage": 3
+      },
+      {
+        "skillId": "nestjs",
+        "stage": 3
+      }
+    ]
+  },
+  {
+    "name": "uiux-entry-basic",
+    "roleSlug": "ui-ux-designer",
+    "experienceLevel": "entry",
+    "cvText": "Terbiasa membuat wireframe, prototype di Figma, dan wawancara pengguna dasar.",
+    "expectedSkillIds": [
+      "figma",
+      "prototyping",
+      "user-research",
+      "wireframing"
+    ],
+    "expectedBenchmarkIds": [
+      "figma",
+      "prototyping",
+      "wireframing",
+      "usability-testing",
+      "user-research",
+      "information-architecture",
+      "visual-design",
+      "communication",
+      "collaboration",
+      "journey-mapping",
+      "responsive-design"
+    ],
+    "expectedUsedSmallCohortFallback": false,
+    "expectedMatchScore": 47,
+    "expectedMissingOrder": [
+      {
+        "skillId": "usability-testing",
+        "stage": 1
+      },
+      {
+        "skillId": "information-architecture",
+        "stage": 1
+      },
+      {
+        "skillId": "visual-design",
+        "stage": 1
+      },
+      {
+        "skillId": "communication",
+        "stage": 1
+      },
+      {
+        "skillId": "collaboration",
+        "stage": 1
+      },
+      {
+        "skillId": "journey-mapping",
+        "stage": 2
+      },
+      {
+        "skillId": "responsive-design",
+        "stage": 2
+      }
+    ]
+  },
+  {
+    "name": "qa-senior-empty",
+    "roleSlug": "qa-engineer",
+    "experienceLevel": "senior",
+    "cvText": "Kandidat disiplin dan teliti tanpa kata kunci teknis.",
+    "expectedSkillIds": [],
+    "expectedBenchmarkIds": [
+      "api-testing",
+      "cicd",
+      "automation-testing",
+      "bdd-cucumber",
+      "playwright",
+      "performance-testing",
+      "typescript",
+      "problem-solving",
+      "sql",
+      "web-security",
+      "manual-testing",
+      "bug-tracking",
+      "git",
+      "docker",
+      "stakeholder-mgmt",
+      "collaboration"
+    ],
+    "expectedUsedSmallCohortFallback": false,
+    "expectedMatchScore": 0,
+    "expectedMissingOrder": [
+      {
+        "skillId": "api-testing",
+        "stage": 1
+      },
+      {
+        "skillId": "cicd",
+        "stage": 1
+      },
+      {
+        "skillId": "automation-testing",
+        "stage": 1
+      },
+      {
+        "skillId": "bdd-cucumber",
+        "stage": 1
+      },
+      {
+        "skillId": "playwright",
+        "stage": 1
+      },
+      {
+        "skillId": "performance-testing",
+        "stage": 1
+      },
+      {
+        "skillId": "typescript",
+        "stage": 1
+      },
+      {
+        "skillId": "sql",
+        "stage": 1
+      },
+      {
+        "skillId": "problem-solving",
+        "stage": 1
+      },
+      {
+        "skillId": "manual-testing",
+        "stage": 1
+      },
+      {
+        "skillId": "bug-tracking",
+        "stage": 1
+      },
+      {
+        "skillId": "web-security",
+        "stage": 1
+      },
+      {
+        "skillId": "git",
+        "stage": 1
+      },
+      {
+        "skillId": "docker",
+        "stage": 2
+      },
+      {
+        "skillId": "stakeholder-mgmt",
+        "stage": 3
+      },
+      {
+        "skillId": "collaboration",
+        "stage": 3
+      }
+    ]
+  }
+]

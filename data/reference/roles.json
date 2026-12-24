@@ -1,0 +1,105 @@
+[
+  {
+    "slug": "data-analyst",
+    "name": "Data Analyst",
+    "shortDescription": "Mengolah, membersihkan, dan memvisualisasikan data bisnis untuk mendukung pengambilan keputusan.",
+    "displayOrder": 1,
+    "titlePatterns": [
+      "\\bdata\\s+analyst\\b",
+      "\\banalis\\s+data\\b",
+      "\\bbi\\s+analyst\\b",
+      "\\bbusiness\\s+intelligence\\b",
+      "\\bproduct\\s+analyst\\b",
+      "\\bmarketing\\s+analyst\\b",
+      "\\bdata\\s+analytics\\b"
+    ]
+  },
+  {
+    "slug": "frontend-developer",
+    "name": "Frontend Developer",
+    "shortDescription": "Membangun antarmuka web interaktif, responsif, dan aksesibel yang langsung digunakan pengguna.",
+    "displayOrder": 2,
+    "titlePatterns": [
+      "\\bfront[\\s-]?end\\b",
+      "\\bui\\s+developer\\b",
+      "\\bweb\\s+developer\\b",
+      "\\breact\\s+developer\\b",
+      "\\bnext\\.?js\\s+developer\\b",
+      "\\bvue\\s+developer\\b"
+    ]
+  },
+  {
+    "slug": "backend-developer",
+    "name": "Backend Developer",
+    "shortDescription": "Merancang API, logika bisnis, basis data, dan infrastruktur server yang andal serta aman.",
+    "displayOrder": 3,
+    "titlePatterns": [
+      "\\bback[\\s-]?end\\b",
+      "\\bapi\\s+engineer\\b",
+      "\\bapi\\s+developer\\b",
+      "\\bgolang\\s+developer\\b",
+      "\\bnode\\.?js\\s+developer\\b",
+      "\\bpython\\s+developer\\b",
+      "\\bjava\\s+developer\\b",
+      "\\blaravel\\s+developer\\b",
+      "\\bsoftware\\s+engineer\\s*[-/]?\\s*backend\\b"
+    ]
+  },
+  {
+    "slug": "fullstack-developer",
+    "name": "Fullstack Developer",
+    "shortDescription": "Menangani pengembangan aplikasi dari sisi antarmuka pengguna hingga API dan basis data.",
+    "displayOrder": 4,
+    "titlePatterns": [
+      "\\bfull[\\s-]?stack\\b",
+      "\\bsoftware\\s+engineer\\b",
+      "\\bsoftware\\s+developer\\b",
+      "\\bweb\\s+engineer\\b"
+    ]
+  },
+  {
+    "slug": "ui-ux-designer",
+    "name": "UI/UX Designer",
+    "shortDescription": "Meriset kebutuhan pengguna, merancang alur interaksi, dan menyusun antarmuka produk digital.",
+    "displayOrder": 5,
+    "titlePatterns": [
+      "\\bui\\s*/\\s*ux\\b",
+      "\\bux\\s*/\\s*ui\\b",
+      "\\bui\\s+ux\\b",
+      "\\bproduct\\s+designer\\b",
+      "\\bux\\s+designer\\b",
+      "\\bui\\s+designer\\b",
+      "\\bux\\s+researcher\\b",
+      "\\binteraction\\s+designer\\b"
+    ]
+  },
+  {
+    "slug": "qa-engineer",
+    "name": "QA Engineer",
+    "shortDescription": "Memastikan kualitas aplikasi melalui perencanaan pengujian manual maupun otomatis.",
+    "displayOrder": 6,
+    "titlePatterns": [
+      "\\bqa\\s+engineer\\b",
+      "\\bquality\\s+assurance\\b",
+      "\\bsoftware\\s+tester\\b",
+      "\\btest\\s+engineer\\b",
+      "\\bsdet\\b",
+      "\\bqa\\s+automation\\b",
+      "\\bqa\\s+analyst\\b"
+    ]
+  },
+  {
+    "slug": "product-manager",
+    "name": "Product Manager",
+    "shortDescription": "Menentukan prioritas fitur, menyelaraskan tim lintas fungsi, dan mengukur dampak produk.",
+    "displayOrder": 7,
+    "titlePatterns": [
+      "\\bproduct\\s+manager\\b",
+      "\\bproduct\\s+management\\b",
+      "\\bassociate\\s+product\\s+manager\\b",
+      "\\bproduct\\s+owner\\b",
+      "\\btechnical\\s+product\\s+manager\\b",
+      "\\bapm\\b"
+    ]
+  }
+]

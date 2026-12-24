@@ -1,0 +1,26 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+data/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Next.js
+/.next/
+/out/
+/build
+
+# Environment
+.env*.local
+.env
+
+# Raw large datasets (keep sample & processed artifacts)
+data/raw/*.csv
+
+# Logs & misc
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
