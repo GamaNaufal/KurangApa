@@ -134,23 +134,31 @@ function createPublicMarketClient(): SupabaseClient {
   });
 }
 
+const SNAPSHOT_CACHE_TTL_MS =
+  process.env.NODE_ENV === "production" ? 60_000 : 5_000;
+
 export class SupabaseMarketRepository implements MarketRepository {
   private readonly client: SupabaseClient;
+  private readonly snapshotTtlMs: number;
   private activeSnapshotPromise: Promise<{
     id: string;
     metadata: DatasetSnapshotMeta;
   }> | null = null;
+  private activeSnapshotExpiresAt = 0;
   private skillLookupCache: Promise<Map<string, SkillDefinition>> | null = null;
 
-  constructor(client?: SupabaseClient) {
+  constructor(client?: SupabaseClient, snapshotTtlMs = SNAPSHOT_CACHE_TTL_MS) {
     this.client = client ?? createPublicMarketClient();
+    this.snapshotTtlMs = snapshotTtlMs;
   }
 
   private getActiveSnapshot(): Promise<{
     id: string;
     metadata: DatasetSnapshotMeta;
   }> {
-    if (!this.activeSnapshotPromise) {
+    const now = Date.now();
+    if (!this.activeSnapshotPromise || now >= this.activeSnapshotExpiresAt) {
+      this.activeSnapshotExpiresAt = now + this.snapshotTtlMs;
       this.activeSnapshotPromise = (async () => {
         const { data, error } = await this.client
           .from("dataset_snapshots")
@@ -162,6 +170,7 @@ export class SupabaseMarketRepository implements MarketRepository {
 
         if (error || !data) {
           this.activeSnapshotPromise = null;
+          this.activeSnapshotExpiresAt = 0;
           throw new Error(
             `Gagal memuat metadata snapshot aktif dari Supabase: ${error?.message ?? "data kosong"}`
           );

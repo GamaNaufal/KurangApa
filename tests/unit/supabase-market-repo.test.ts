@@ -170,4 +170,41 @@ describe("SupabaseMarketRepository parity with JsonMarketRepository", () => {
       await jsonRepo.getLearningResources(["sql", "react", "unknown-id"])
     );
   });
+
+  test("refreshes active snapshot after TTL expires when database switches snapshot", async () => {
+    const snapshots: Row[] = [
+      {
+        id: "snap-old",
+        ...seed.snapshot,
+        version_tag: "sample-old",
+        clean_job_count: 364,
+        is_sample: true,
+        is_active: true,
+      },
+      {
+        id: "snap-new",
+        ...seed.snapshot,
+        version_tag: "live-new",
+        clean_job_count: 1302,
+        is_sample: false,
+        is_active: false,
+      },
+    ];
+    const switchingClient = createMockSupabaseClient({
+      dataset_snapshots: snapshots,
+    });
+    const repo = new SupabaseMarketRepository(switchingClient, 0);
+
+    const first = await repo.getSnapshotMetadata();
+    expect(first.cleanJobCount).toBe(364);
+    expect(first.isSample).toBe(true);
+
+    snapshots[0].is_active = false;
+    snapshots[1].is_active = true;
+
+    const second = await repo.getSnapshotMetadata();
+    expect(second.cleanJobCount).toBe(1302);
+    expect(second.isSample).toBe(false);
+    expect(second.versionTag).toBe("live-new");
+  });
 });
