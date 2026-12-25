@@ -35,8 +35,10 @@ Aturan keamanan penting:
 
 ### Opsi A: Melalui SQL Editor (Paling Cepat)
 1. Buka dashboard Supabase -> **SQL Editor** -> **New query**.
-2. Salin seluruh isi [0001_initial_schema.sql](../supabase/migrations/0001_initial_schema.sql) lalu klik **Run**.
-3. Setelah sukses, jalankan juga seluruh isi [0002_grant_service_role.sql](../supabase/migrations/0002_grant_service_role.sql) lalu klik **Run** agar `service_role` memiliki hak tulis untuk skrip seed.
+2. Jalankan berurutan isi:
+   - [0001_initial_schema.sql](../supabase/migrations/0001_initial_schema.sql) (8 tabel awal + RLS)
+   - [0002_grant_service_role.sql](../supabase/migrations/0002_grant_service_role.sql) (hak tulis eksplisit untuk `service_role` pada skrip seed)
+   - [0003_skill_verifications.sql](../supabase/migrations/0003_skill_verifications.sql) (tabel opsional progres verifikasi kuis + RLS)
 
 ### Opsi B: Melalui Supabase CLI
 Jika Supabase CLI sudah terpasang di lokal:
@@ -65,14 +67,15 @@ where schemaname = 'public'
     'role_work_mode_stats',
     'learning_resources',
     'saved_analyses',
-    'learning_progress'
+    'learning_progress',
+    'skill_verifications'
   )
 order by tablename;
 ```
 
-Pastikan seluruh **8 tabel** tampil dengan `rowsecurity = true`:
+Pastikan seluruh **9 tabel** tampil dengan `rowsecurity = true`:
 - **6 tabel publik (read-only bagi `anon` dan `authenticated`):** `dataset_snapshots`, `roles`, `skills`, `role_skill_metrics`, `role_work_mode_stats`, `learning_resources`.
-- **2 tabel privat (hanya `authenticated`, terisolasi per `auth.uid() = user_id`):** `saved_analyses`, `learning_progress`.
+- **3 tabel privat (hanya `authenticated`, terisolasi per `auth.uid() = user_id`):** `saved_analyses`, `learning_progress`, `skill_verifications`.
 
 ---
 
