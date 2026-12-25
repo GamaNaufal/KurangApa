@@ -108,4 +108,46 @@ describe("Analyzer page (/analyzer)", () => {
     expect(inputPanel).toBeVisible();
     expect(resultsPanel).not.toBeVisible();
   });
+
+  test("completes SQL quick quiz and awards Terverifikasi badge while marking skill done", async () => {
+    const jsx = await AnalyzerPage({
+      searchParams: Promise.resolve({ role: "data-analyst", level: "entry" }),
+    });
+    render(jsx);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Lihat Hasil & Rekomendasi/i })
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Uji Skill SQL \(3 soal\)/i })
+    );
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    // Q1: HAVING
+    fireEvent.click(screen.getByRole("button", { name: /HAVING/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Soal Berikutnya/i }));
+
+    // Q2: LEFT JOIN
+    fireEvent.click(screen.getByRole("button", { name: /LEFT JOIN/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Soal Berikutnya/i }));
+
+    // Q3: COUNT(DISTINCT email)
+    fireEvent.click(
+      screen.getByRole("button", { name: /COUNT\(DISTINCT email\)/i })
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Lihat Skor Kuis/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Selamat, skill terverifikasi!/i)).toBeInTheDocument();
+      expect(screen.getByText("100%")).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Selesai & Lanjut/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Terverifikasi 100%/i)).toBeInTheDocument();
+      expect(screen.getByTestId("projected-score-banner")).toBeInTheDocument();
+    });
+  });
 });

@@ -5,7 +5,9 @@ import { useSupabaseAuth } from "@/components/auth/useSupabaseAuth";
 import { CvDropzone } from "@/components/analyzer/CvDropzone";
 import { MatchScoreCard } from "@/components/analyzer/MatchScoreCard";
 import { PriorityRoadmap } from "@/components/analyzer/PriorityRoadmap";
+import { SkillQuizModal } from "@/components/analyzer/SkillQuizModal";
 import { SkillSelector } from "@/components/analyzer/SkillSelector";
+import { getQuizForSkill } from "@/data/skill-quizzes";
 import { CustomSelect } from "@/components/shared/CustomSelect";
 import { DatasetNotice } from "@/components/shared/DatasetNotice";
 import { RevealOnScroll } from "@/components/shared/RevealOnScroll";
@@ -13,6 +15,12 @@ import { ErrorState, LoadingSkeleton } from "@/components/shared/StateViews";
 import { analyzeSkillGap, simulateProjectedScore } from "@/lib/analyzer";
 import { EXPERIENCE_LEVEL_OPTIONS } from "@/lib/constants";
 import { getMarketRepository } from "@/lib/repositories";
+import {
+  loadSkillVerifications,
+  mergeVerificationRecord,
+  saveSkillVerification,
+  type SkillVerificationRecord,
+} from "@/lib/verification-store";
 import type {
   DatasetSnapshotMeta,
   ExperienceLevel,
@@ -65,6 +73,12 @@ export function AnalyzerClient({
   const [learningProgress, setLearningProgress] = useState<
     Record<string, LearningStatus>
   >({});
+  const [verifications, setVerifications] = useState<
+    Record<string, SkillVerificationRecord>
+  >({});
+  const [activeQuizSkillId, setActiveQuizSkillId] = useState<string | null>(
+    null
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cvWarnings, setCvWarnings] = useState<string[]>([]);
@@ -78,10 +92,23 @@ export function AnalyzerClient({
 
   useEffect(() => {
     let active = true;
-    void progressRepo
-      .getLearningProgress()
-      .then((saved) => {
-        if (active) setLearningProgress(saved);
+    void Promise.all([
+      progressRepo.getLearningProgress(),
+      loadSkillVerifications(user?.id),
+    ])
+      .then(([saved, savedVerifications]) => {
+        if (!active) return;
+        // Preserve any updates the user made while the initial load was in flight.
+        setLearningProgress((prev) => ({ ...saved, ...prev }));
+        setVerifications((prev) => {
+          const merged: Record<string, SkillVerificationRecord> = {
+            ...savedVerifications,
+          };
+          for (const [skillId, rec] of Object.entries(prev)) {
+            merged[skillId] = mergeVerificationRecord(merged[skillId], rec);
+          }
+          return merged;
+        });
       })
       .catch(() => {
         // Keep existing state if remote read temporarily fails.
@@ -89,7 +116,7 @@ export function AnalyzerClient({
     return () => {
       active = false;
     };
-  }, [progressRepo]);
+  }, [progressRepo, user?.id]);
 
   useEffect(() => {
     if (role === initialRole && level === initialLevel) return;
@@ -174,6 +201,14 @@ export function AnalyzerClient({
   async function handleStatusChange(skillId: string, status: LearningStatus) {
     setLearningProgress((prev) => ({ ...prev, [skillId]: status }));
     await progressRepo.setSkillProgress(skillId, status);
+  }
+
+  async function handleQuizFinished(record: SkillVerificationRecord) {
+    const saved = await saveSkillVerification(record, user?.id);
+    setVerifications((prev) => ({ ...prev, [record.skillId]: saved }));
+    if (record.passed) {
+      await handleStatusChange(record.skillId, "done");
+    }
   }
 
   async function handleSaveAnalysis() {
@@ -493,14 +528,29 @@ export function AnalyzerClient({
                 result={result}
                 resourcesBySkill={resourcesBySkill}
                 progress={learningProgress}
+                verifications={verifications}
+                roleName={roleName}
+                projectedScore={projectedScore}
+                saving={saving}
                 onStatusChange={(skillId, status) =>
                   void handleStatusChange(skillId, status)
                 }
+                onStartQuiz={(skillId) => setActiveQuizSkillId(skillId)}
+                onRecheckInput={() => goToStep("input")}
+                onSaveAnalysis={() => void handleSaveAnalysis()}
               />
             </RevealOnScroll>
           </>
         )}
       </section>
+
+      {activeQuizSkillId && getQuizForSkill(activeQuizSkillId) && (
+        <SkillQuizModal
+          quiz={getQuizForSkill(activeQuizSkillId)!}
+          onClose={() => setActiveQuizSkillId(null)}
+          onFinished={(record) => void handleQuizFinished(record)}
+        />
+      )}
     </div>
   );
 }

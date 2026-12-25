@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
+import { getQuizForSkill } from "@/data/skill-quizzes";
 import {
   LEARNING_STATUS_LABEL,
   PRIORITY_STAGE_META,
@@ -13,12 +15,20 @@ import type {
   PriorityStage,
   SkillGapResult,
 } from "@/lib/types";
+import type { SkillVerificationRecord } from "@/lib/verification-store";
 
 interface PriorityRoadmapProps {
   result: SkillGapResult;
   resourcesBySkill: Record<string, LearningResource[]>;
   progress: Record<string, LearningStatus>;
+  verifications: Record<string, SkillVerificationRecord>;
+  roleName: string;
+  projectedScore: number;
+  saving: boolean;
   onStatusChange: (skillId: string, status: LearningStatus) => void;
+  onStartQuiz: (skillId: string) => void;
+  onRecheckInput: () => void;
+  onSaveAnalysis: () => void;
 }
 
 const STAGE_ORDER: PriorityStage[] = [1, 2, 3];
@@ -28,22 +38,51 @@ export function PriorityRoadmap({
   result,
   resourcesBySkill,
   progress,
+  verifications,
+  roleName,
+  projectedScore,
+  saving,
   onStatusChange,
+  onStartQuiz,
+  onRecheckInput,
+  onSaveAnalysis,
 }: PriorityRoadmapProps) {
   if (result.missingSkills.length === 0) {
     return (
-      <div className="rounded-[24px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] p-6 sm:p-8 text-[var(--color-status-done-ink)] space-y-2">
-        <h2 className="text-xl font-medium text-[var(--color-status-done-ink)]">
-          Seluruh skill utama sudah terpenuhi
-        </h2>
-        <p className="text-sm leading-relaxed">
-          Profil skill kamu sudah mencakup seluruh skill utama untuk target
-          profesi dan level ini. Coba naikkan target level pengalaman untuk
-          melihat celah skill menuju jenjang berikutnya.
-        </p>
+      <div className="rounded-[24px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] p-6 sm:p-8 text-[var(--color-status-done-ink)] space-y-4">
+        <div className="space-y-2">
+          <h2 className="text-xl font-medium text-[var(--color-status-done-ink)]">
+            Seluruh skill utama sudah terpenuhi
+          </h2>
+          <p className="text-sm leading-relaxed">
+            Profil skill kamu sudah mencakup seluruh skill utama untuk posisi{" "}
+            <strong>{roleName}</strong> pada level ini. Kamu bisa menyimpan
+            hasil ini atau cek ulang dengan target level lebih tinggi.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          <button type="button" onClick={onRecheckInput} className="btn-secondary">
+            Ubah Target Level
+          </button>
+          <button type="button" onClick={onSaveAnalysis} disabled={saving} className="btn-primary">
+            {saving ? "Menyimpan..." : "Simpan Hasil Analisis"}
+          </button>
+        </div>
       </div>
     );
   }
+
+  const stage1Items = result.stages[1];
+  const stage1Done = stage1Items.filter(
+    (item) => progress[item.skillId] === "done"
+  ).length;
+  const stage1Complete = stage1Items.length > 0 && stage1Done === stage1Items.length;
+  const verifiedMissingCount = result.missingSkills.filter(
+    (item) => verifications[item.skillId]?.passed
+  ).length;
+  const availableQuizCount = result.missingSkills.filter((item) =>
+    Boolean(getQuizForSkill(item.skillId))
+  ).length;
 
   return (
     <section aria-label="Rekomendasi prioritas belajar" className="space-y-6">
@@ -84,6 +123,8 @@ export function PriorityRoadmap({
               {items.map((item) => {
                 const status = progress[item.skillId] ?? "todo";
                 const resources = resourcesBySkill[item.skillId] ?? [];
+                const quiz = getQuizForSkill(item.skillId);
+                const verification = verifications[item.skillId];
 
                 return (
                   <article
@@ -104,6 +145,24 @@ export function PriorityRoadmap({
                           <span className="font-mono text-xs font-semibold text-[var(--color-accent)] tabular-nums">
                             {formatPercent(item.demandRate, 0)} lowongan
                           </span>
+                          {verification?.passed && (
+                            <span className="inline-flex items-center gap-1 rounded-[8px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-status-done-ink)]">
+                              <svg
+                                viewBox="0 0 12 12"
+                                width="10"
+                                height="10"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                              >
+                                <polyline points="2.5 6.2 5 8.7 9.5 3.5" />
+                              </svg>
+                              Terverifikasi {verification.bestScore}%
+                            </span>
+                          )}
                         </div>
                         <p className="text-xs leading-relaxed text-[var(--color-ink-secondary)]">
                           {item.reason}
@@ -183,6 +242,28 @@ export function PriorityRoadmap({
                         ))}
                       </ul>
                     )}
+                    {quiz && (
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-3.5">
+                        <p className="text-xs text-[var(--color-ink-muted)]">
+                          {verification?.passed
+                            ? "Lulus uji pemahaman singkat. Kamu bisa mengulang kuis kapan saja untuk mempertajam ingatan."
+                            : "Sudah selesai membaca materinya? Buktikan pemahamanmu lewat kuis singkat 3 soal."}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => onStartQuiz(item.skillId)}
+                          className={
+                            verification?.passed
+                              ? "btn-secondary min-h-[38px] px-3.5 text-xs"
+                              : "btn-accent min-h-[38px] px-3.5 text-xs"
+                          }
+                        >
+                          {verification?.passed
+                            ? "Ulangi Kuis"
+                            : `Uji Skill ${item.skillName} (3 soal)`}
+                        </button>
+                      </div>
+                    )}
                   </article>
                 );
               })}
@@ -190,6 +271,61 @@ export function PriorityRoadmap({
           </div>
         );
       })}
+
+      {/* Finish Line Completion Summary */}
+      <div
+        data-testid="finish-line-card"
+        className={`rounded-[24px] border p-6 sm:p-7 space-y-4 ${
+          stage1Complete
+            ? "border-[#b9e0cc] bg-[var(--color-status-done-bg)] text-[var(--color-status-done-ink)]"
+            : "border-[var(--color-border)] bg-[var(--color-surface-recessed)] text-[var(--color-ink)]"
+        }`}
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-1">
+            <h3 className="text-lg font-semibold">
+              {stage1Complete
+                ? `Target Awal ${roleName} Siap Lamar!`
+                : "Target Penyelesaian (Finish Line)"}
+            </h3>
+            <p
+              className={`text-sm leading-relaxed max-w-2xl ${
+                stage1Complete
+                  ? "text-[var(--color-status-done-ink)]"
+                  : "text-[var(--color-ink-secondary)]"
+              }`}
+            >
+              {stage1Complete
+                ? `Seluruh ${stage1Items.length} skill wajib Tahap 1 sudah kamu kuasai dengan proyeksi skor kecocokan ${projectedScore}%. Langkah selanjutnya: perbarui CV-mu lalu cek ulang kecocokannya.`
+                : `Selesaikan dan verifikasi skill Tahap 1 (${stage1Done}/${stage1Items.length} selesai) supaya skor proyeksimu naik maksimal sebelum melamar. ${
+                    availableQuizCount > 0
+                      ? `${verifiedMissingCount} dari ${availableQuizCount} skill berkuis di daftar ini sudah terverifikasi.`
+                      : ""
+                  }`}
+            </p>
+          </div>
+          <span className="font-mono text-2xl font-semibold tabular-nums shrink-0">
+            {projectedScore}%
+          </span>
+        </div>
+
+        <div className="flex flex-wrap gap-2.5 pt-1">
+          <button type="button" onClick={onRecheckInput} className="btn-primary">
+            Cek Ulang dengan CV Terbaru
+          </button>
+          <button
+            type="button"
+            onClick={onSaveAnalysis}
+            disabled={saving}
+            className="btn-secondary"
+          >
+            {saving ? "Menyimpan..." : "Simpan Progres"}
+          </button>
+          <Link href="/history" className="btn-secondary">
+            Lihat Riwayat & Lencana
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

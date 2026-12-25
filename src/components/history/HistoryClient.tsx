@@ -7,6 +7,10 @@ import { useSupabaseAuth } from "@/components/auth/useSupabaseAuth";
 import { RevealOnScroll } from "@/components/shared/RevealOnScroll";
 import { EmptyState, ErrorState, LoadingSkeleton } from "@/components/shared/StateViews";
 import { EXPERIENCE_LEVEL_LABEL, LEARNING_STATUS_LABEL } from "@/lib/constants";
+import {
+  loadSkillVerifications,
+  type SkillVerificationRecord,
+} from "@/lib/verification-store";
 import type {
   LearningStatus,
   RoleSummary,
@@ -29,6 +33,9 @@ export function HistoryClient({
     useSupabaseAuth();
   const [analyses, setAnalyses] = useState<SavedAnalysis[]>([]);
   const [progress, setProgress] = useState<Record<string, LearningStatus>>({});
+  const [verifications, setVerifications] = useState<
+    Record<string, SkillVerificationRecord>
+  >({});
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
@@ -48,12 +55,14 @@ export function HistoryClient({
     void Promise.all([
       progressRepo.listSavedAnalyses(),
       progressRepo.getLearningProgress(),
+      loadSkillVerifications(user?.id),
     ])
-      .then(([savedList, savedProgress]) => {
+      .then(([savedList, savedProgress, savedVerifications]) => {
         if (!active) return;
         setError(null);
         setAnalyses(savedList);
         setProgress(savedProgress);
+        setVerifications(savedVerifications);
         setLoaded(true);
       })
       .catch(() => {
@@ -64,7 +73,7 @@ export function HistoryClient({
     return () => {
       active = false;
     };
-  }, [authLoading, progressRepo, syncMessage, reloadTick]);
+  }, [authLoading, progressRepo, syncMessage, reloadTick, user?.id]);
 
   async function handleDelete(id: string) {
     await progressRepo.deleteAnalysis(id);
@@ -87,6 +96,9 @@ export function HistoryClient({
   const doneCount = trackedSkills.filter(([, st]) => st === "done").length;
   const inProgressCount = trackedSkills.filter(
     ([, st]) => st === "in_progress"
+  ).length;
+  const verifiedCount = Object.values(verifications).filter(
+    (v) => v.passed
   ).length;
 
   if (authLoading || !loaded) {
@@ -249,21 +261,29 @@ export function HistoryClient({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-[16px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] p-4">
+          <div className="grid grid-cols-3 gap-2.5">
+            <div className="rounded-[16px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] p-3.5">
               <p className="font-mono text-2xl font-semibold text-[var(--color-status-done-ink)] tabular-nums">
-                {doneCount}
+                {verifiedCount}
               </p>
-              <p className="mt-1 text-xs font-medium text-[var(--color-status-done-ink)]">
-                Sudah Dikuasai
+              <p className="mt-1 text-[11px] font-medium text-[var(--color-status-done-ink)]">
+                Terverifikasi
               </p>
             </div>
-            <div className="rounded-[16px] border border-[#f2d7a4] bg-[var(--color-status-progress-bg)] p-4">
+            <div className="rounded-[16px] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-3.5">
+              <p className="font-mono text-2xl font-semibold text-[var(--color-ink)] tabular-nums">
+                {doneCount}
+              </p>
+              <p className="mt-1 text-[11px] font-medium text-[var(--color-ink-secondary)]">
+                Dikuasai
+              </p>
+            </div>
+            <div className="rounded-[16px] border border-[#f2d7a4] bg-[var(--color-status-progress-bg)] p-3.5">
               <p className="font-mono text-2xl font-semibold text-[var(--color-status-progress-ink)] tabular-nums">
                 {inProgressCount}
               </p>
-              <p className="mt-1 text-xs font-medium text-[var(--color-status-progress-ink)]">
-                Sedang Dipelajari
+              <p className="mt-1 text-[11px] font-medium text-[var(--color-status-progress-ink)]">
+                Dipelajari
               </p>
             </div>
           </div>
@@ -275,15 +295,24 @@ export function HistoryClient({
             </p>
           ) : (
             <ul className="divide-y divide-[var(--color-border)]">
-              {trackedSkills.map(([skillId, status]) => (
+              {trackedSkills.map(([skillId, status]) => {
+                const verification = verifications[skillId];
+                return (
                 <li
                   key={skillId}
                   className="flex flex-wrap items-center justify-between gap-2 py-3"
                 >
-                  <div>
-                    <p className="text-sm font-medium text-[var(--color-ink)]">
-                      {skillNameMap.get(skillId) ?? skillId}
-                    </p>
+                  <div className="space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-medium text-[var(--color-ink)]">
+                        {skillNameMap.get(skillId) ?? skillId}
+                      </p>
+                      {verification?.passed && (
+                        <span className="rounded-[8px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-status-done-ink)]">
+                          Terverifikasi {verification.bestScore}%
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-[var(--color-ink-muted)]">
                       {LEARNING_STATUS_LABEL[status]}
                     </p>
@@ -301,7 +330,8 @@ export function HistoryClient({
                     {status === "done" ? "Ubah ke Dipelajari" : "Tandai Dikuasai"}
                   </button>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
         </section>
