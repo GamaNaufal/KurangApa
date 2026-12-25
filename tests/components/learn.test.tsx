@@ -70,9 +70,11 @@ describe("Program Belajar detail page (/learn/[id])", () => {
     );
     expect(sqlQuizBtn).not.toBeDisabled();
 
-    // Complete SQL 3-question quiz
+    // Complete SQL 3-question quiz (rendered in document.body portal so it centers in viewport)
     fireEvent.click(sqlQuizBtn);
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+    expect(dialog.parentElement?.parentElement).toBe(document.body);
     fireEvent.click(screen.getByRole("button", { name: /HAVING/i }));
     fireEvent.click(screen.getByRole("button", { name: /Soal Berikutnya/i }));
     fireEvent.click(screen.getByRole("button", { name: /LEFT JOIN/i }));

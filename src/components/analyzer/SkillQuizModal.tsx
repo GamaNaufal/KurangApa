@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { QUIZ_PASS_PERCENT, type SkillQuiz } from "@/data/skill-quizzes";
 import type { SkillVerificationRecord } from "@/lib/verification-store";
 
@@ -19,6 +20,7 @@ export function SkillQuizModal({
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [correctCount, setCorrectCount] = useState(0);
   const [finished, setFinished] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const total = quiz.questions.length;
   const current = quiz.questions[questionIndex];
@@ -29,9 +31,18 @@ export function SkillQuizModal({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [onClose]);
+
+  useEffect(() => {
+    dialogRef.current?.scrollTo?.({ top: 0 });
+  }, [questionIndex, finished]);
 
   function handleChooseOption(optionIndex: number) {
     if (answered) return;
@@ -71,12 +82,13 @@ export function SkillQuizModal({
   const finalPercent = Math.round((correctCount / total) * 100);
   const finalPassed = finalPercent >= QUIZ_PASS_PERCENT;
 
-  return (
+  const modalNode = (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[3px] ka-fade-in"
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="skill-quiz-title"
@@ -258,4 +270,9 @@ export function SkillQuizModal({
       </div>
     </div>
   );
+
+  if (typeof document === "undefined") {
+    return modalNode;
+  }
+  return createPortal(modalNode, document.body);
 }
