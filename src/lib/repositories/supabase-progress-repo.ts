@@ -5,6 +5,8 @@ import type {
   ExperienceLevel,
   InputSource,
   LearningStatus,
+  PlannedSkillItem,
+  PriorityStage,
   RoleSlug,
   SaveAnalysisInput,
   SavedAnalysis,
@@ -25,6 +27,67 @@ interface SavedAnalysisRow {
 interface LearningProgressRow {
   skill_id: string;
   status: string;
+}
+
+function parseMissingSkills(raw: unknown): {
+  topMissingSkillNames: string[];
+  plannedSkills?: PlannedSkillItem[];
+} {
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return { topMissingSkillNames: [] };
+  }
+
+  const parsedObjects: PlannedSkillItem[] = [];
+  for (const entry of raw) {
+    if (
+      entry &&
+      typeof entry === "object" &&
+      "skillId" in entry &&
+      "skillName" in entry &&
+      typeof (entry as { skillId: unknown }).skillId === "string" &&
+      typeof (entry as { skillName: unknown }).skillName === "string"
+    ) {
+      const stageRaw = Number((entry as { stage?: unknown }).stage);
+      const stage: PriorityStage =
+        stageRaw === 1 || stageRaw === 2 || stageRaw === 3 ? stageRaw : 1;
+      parsedObjects.push({
+        skillId: (entry as { skillId: string }).skillId,
+        skillName: (entry as { skillName: string }).skillName,
+        stage,
+      });
+    }
+  }
+
+  if (parsedObjects.length > 0) {
+    return {
+      topMissingSkillNames: parsedObjects.slice(0, 3).map((p) => p.skillName),
+      plannedSkills: parsedObjects,
+    };
+  }
+
+  return {
+    topMissingSkillNames: raw.map(String).slice(0, 3),
+  };
+}
+
+function mapSavedAnalysisRow(row: SavedAnalysisRow): SavedAnalysis {
+  const { topMissingSkillNames, plannedSkills } = parseMissingSkills(
+    row.missing_skills
+  );
+  return {
+    id: row.id,
+    snapshotVersionTag: row.snapshot_version_tag,
+    roleSlug: row.role_slug as RoleSlug,
+    experienceLevel: row.experience_level as ExperienceLevel,
+    inputSource: row.input_source as InputSource,
+    userSkills: Array.isArray(row.user_skills)
+      ? row.user_skills.map(String)
+      : [],
+    matchScore: Number(row.match_score),
+    topMissingSkillNames,
+    ...(plannedSkills ? { plannedSkills } : {}),
+    createdAt: row.created_at,
+  };
 }
 
 export class SupabaseProgressRepository implements ProgressRepository {
@@ -60,26 +123,18 @@ export class SupabaseProgressRepository implements ProgressRepository {
       throw new Error(`Gagal memuat riwayat dari akun: ${error.message}`);
     }
 
-    return ((data ?? []) as SavedAnalysisRow[]).map((row) => ({
-      id: row.id,
-      snapshotVersionTag: row.snapshot_version_tag,
-      roleSlug: row.role_slug as RoleSlug,
-      experienceLevel: row.experience_level as ExperienceLevel,
-      inputSource: row.input_source as InputSource,
-      userSkills: Array.isArray(row.user_skills) ? row.user_skills.map(String) : [],
-      matchScore: Number(row.match_score),
-      topMissingSkillNames: Array.isArray(row.missing_skills)
-        ? row.missing_skills.map(String)
-        : [],
-      createdAt: row.created_at,
-    }));
+    return ((data ?? []) as SavedAnalysisRow[]).map(mapSavedAnalysisRow);
   }
 
   async saveAnalysis(input: SaveAnalysisInput): Promise<SavedAnalysis> {
     const id = ensureUuid(input.id ?? crypto.randomUUID());
     const snapshotId = await this.resolveSnapshotId(input.snapshotVersionTag);
     const uniqueSkills = Array.from(new Set(input.userSkills)).sort();
-    const topMissing = input.topMissingSkillNames.slice(0, 3);
+    const plannedSkills =
+      input.plannedSkills && input.plannedSkills.length > 0
+        ? input.plannedSkills
+        : undefined;
+    const missingPayload = plannedSkills ?? input.topMissingSkillNames.slice(0, 3);
 
     const { data, error } = await this.client
       .from("saved_analyses")
@@ -94,7 +149,7 @@ export class SupabaseProgressRepository implements ProgressRepository {
           input_source: input.inputSource,
           user_skills: uniqueSkills,
           match_score: Math.round(input.matchScore),
-          missing_skills: topMissing,
+          missing_skills: missingPayload,
         },
         { onConflict: "id" }
       )
@@ -109,20 +164,7 @@ export class SupabaseProgressRepository implements ProgressRepository {
       );
     }
 
-    const row = data as SavedAnalysisRow;
-    return {
-      id: row.id,
-      snapshotVersionTag: row.snapshot_version_tag,
-      roleSlug: row.role_slug as RoleSlug,
-      experienceLevel: row.experience_level as ExperienceLevel,
-      inputSource: row.input_source as InputSource,
-      userSkills: Array.isArray(row.user_skills) ? row.user_skills.map(String) : [],
-      matchScore: Number(row.match_score),
-      topMissingSkillNames: Array.isArray(row.missing_skills)
-        ? row.missing_skills.map(String)
-        : [],
-      createdAt: row.created_at,
-    };
+    return mapSavedAnalysisRow(data as SavedAnalysisRow);
   }
 
   async deleteAnalysis(id: string): Promise<void> {

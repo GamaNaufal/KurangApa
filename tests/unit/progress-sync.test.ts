@@ -38,6 +38,7 @@ function makeMemoryRepo(
         userSkills: input.userSkills,
         matchScore: input.matchScore,
         topMissingSkillNames: input.topMissingSkillNames,
+        ...(input.plannedSkills ? { plannedSkills: input.plannedSkills } : {}),
         createdAt: new Date().toISOString(),
       };
       analyses = [entry, ...analyses.filter((a) => a.id !== entry.id)];
@@ -101,6 +102,10 @@ describe("progress-sync", () => {
           userSkills: ["sql"],
           matchScore: 22,
           topMissingSkillNames: ["Python", "Excel"],
+          plannedSkills: [
+            { skillId: "python", skillName: "Python", stage: 1 },
+            { skillId: "excel", skillName: "Excel", stage: 1 },
+          ],
           createdAt: "2026-12-20T00:00:00.000Z",
         },
       ],
@@ -130,6 +135,10 @@ describe("progress-sync", () => {
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
     );
     expect(remoteAnalyses[0].snapshotVersionTag).toBe("old-sample-v0");
+    expect(remoteAnalyses[0].plannedSkills).toEqual([
+      { skillId: "python", skillName: "Python", stage: 1 },
+      { skillId: "excel", skillName: "Excel", stage: 1 },
+    ]);
   });
 
   test("keeps local cache intact when remote analysis sync fails", async () => {

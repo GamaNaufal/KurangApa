@@ -107,5 +107,6 @@ async function upsertAnalysis(
     userSkills: item.userSkills,
     matchScore: item.matchScore,
     topMissingSkillNames: item.topMissingSkillNames,
+    ...(item.plannedSkills ? { plannedSkills: item.plannedSkills } : {}),
   });
 }

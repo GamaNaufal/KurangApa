@@ -1,12 +1,23 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { vi } from "vitest";
 import AnalyzerPage from "@/app/analyzer/page";
+import { LocalProgressRepository } from "@/lib/repositories/local-progress-repo";
+
+const mockPush = vi.fn();
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: mockPush,
+  }),
+}));
 
 describe("Analyzer page (/analyzer)", () => {
   beforeEach(() => {
     window.localStorage.clear();
+    mockPush.mockClear();
   });
 
-  test("follows sequential flow: input skills first, then view score, projected lift, and save", async () => {
+  test("follows sequential flow: input skills, customize plan checklist, then take learning plan to history", async () => {
     const jsx = await AnalyzerPage({
       searchParams: Promise.resolve({ role: "data-analyst", level: "entry" }),
     });
@@ -44,12 +55,45 @@ describe("Analyzer page (/analyzer)", () => {
       expect(screen.getByTestId("projected-score-banner")).toBeInTheDocument();
     });
 
-    // Save analysis to localStorage
-    fireEvent.click(screen.getByRole("button", { name: /Simpan Hasil Analisis/i }));
-    await waitFor(() => {
+    // Stage 1 checkboxes are checked by default; unchecking SQL decrements count
+    const sqlCheckbox = screen.getByRole("checkbox", {
+      name: /Masukkan SQL ke rencana belajar/i,
+    });
+    expect(sqlCheckbox).toBeChecked();
+
+    const planButton = screen.getByRole("button", {
+      name: /Ambil Rencana Belajar \(\d+\)/i,
+    });
+    const initialCount = Number.parseInt(
+      planButton.textContent?.match(/\d+/)?.[0] ?? "0",
+      10
+    );
+    expect(initialCount).toBeGreaterThan(1);
+
+    fireEvent.click(sqlCheckbox);
+    expect(
+      screen.getByRole("button", {
+        name: new RegExp(`Ambil Rencana Belajar \\(${initialCount - 1}\\)`),
+      })
+    ).toBeInTheDocument();
+
+    // Take learning plan -> saves plannedSkills and navigates to /history?open=<id>
+    fireEvent.click(
+      screen.getByRole("button", { name: /Ambil Rencana Belajar/i })
+    );
+
+    await waitFor(async () => {
+      expect(mockPush).toHaveBeenCalledTimes(1);
+      const repo = new LocalProgressRepository();
+      const saved = await repo.listSavedAnalyses();
+      expect(saved).toHaveLength(1);
+      expect(saved[0].plannedSkills?.length).toBe(initialCount - 1);
       expect(
-        screen.getByText(/tersimpan di browser perangkat ini/i)
-      ).toBeInTheDocument();
+        saved[0].plannedSkills?.some((item) => item.skillId === "sql")
+      ).toBe(false);
+      expect(mockPush).toHaveBeenCalledWith(
+        `/history?open=${encodeURIComponent(saved[0].id)}`
+      );
     });
   });
 

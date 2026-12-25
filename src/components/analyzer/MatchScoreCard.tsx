@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { LowSampleBadge } from "@/components/shared/StateViews";
 import { EXPERIENCE_LEVEL_LABEL } from "@/lib/constants";
 import type { SkillGapResult } from "@/lib/types";
@@ -11,12 +10,11 @@ interface MatchScoreCardProps {
   roleName: string;
   projectedScore: number;
   completedMissingCount: number;
+  selectedPlanCount: number;
   saving: boolean;
   saveFeedback: string | null;
-  saveSuccess?: boolean;
   isEmptyInput?: boolean;
-  showSyncHint?: boolean;
-  onSave: () => void;
+  onTakePlan: () => void;
   historicalBanner?: {
     savedScore: number;
     savedVersion: string;
@@ -28,15 +26,15 @@ export function MatchScoreCard({
   roleName,
   projectedScore,
   completedMissingCount,
+  selectedPlanCount,
   saving,
   saveFeedback,
-  saveSuccess = false,
   isEmptyInput = false,
-  showSyncHint = false,
-  onSave,
+  onTakePlan,
   historicalBanner,
 }: MatchScoreCardProps) {
   const scoreLift = projectedScore - result.matchScore;
+  const hasMissingSkills = result.missingSkills.length > 0;
 
   return (
     <section
@@ -85,14 +83,20 @@ export function MatchScoreCard({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={saving}
-          className="btn-primary shrink-0 self-start"
-        >
-          {saving ? "Menyimpan..." : "Simpan Hasil Analisis"}
-        </button>
+        {hasMissingSkills && (
+          <button
+            type="button"
+            onClick={onTakePlan}
+            disabled={saving || selectedPlanCount === 0}
+            className="btn-primary shrink-0 self-start"
+          >
+            {saving
+              ? "Menyiapkan..."
+              : selectedPlanCount > 0
+                ? `Ambil Rencana Belajar (${selectedPlanCount})`
+                : "Pilih Minimal 1 Skill"}
+          </button>
+        )}
       </div>
 
       <div className="space-y-2">
@@ -149,25 +153,10 @@ export function MatchScoreCard({
 
       {saveFeedback && (
         <div
-          role="status"
-          className={`flex flex-wrap items-center justify-between gap-2 rounded-[12px] border px-3.5 py-2.5 text-xs font-medium ${
-            saveSuccess
-              ? "border-[#b9e0cc] bg-[var(--color-status-done-bg)] text-[var(--color-status-done-ink)]"
-              : "border-[#f3cbbd] bg-[var(--color-accent-soft)] text-[var(--color-accent-soft-ink)]"
-          }`}
+          role="alert"
+          className="rounded-[12px] border border-[#f3cbbd] bg-[var(--color-accent-soft)] px-3.5 py-2.5 text-xs font-medium text-[var(--color-accent-soft-ink)]"
         >
-          <span>
-            {saveFeedback}
-            {saveSuccess && showSyncHint && " Masuk lewat email di Riwayat jika ingin sinkron lintas perangkat."}
-          </span>
-          {saveSuccess && (
-            <Link
-              href="/history"
-              className="font-semibold underline underline-offset-4 hover:text-[var(--color-ink)] shrink-0"
-            >
-              Buka Riwayat
-            </Link>
-          )}
+          {saveFeedback}
         </div>
       )}
 

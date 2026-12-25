@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useSupabaseAuth } from "@/components/auth/useSupabaseAuth";
 import { CvDropzone } from "@/components/analyzer/CvDropzone";
 import { MatchScoreCard } from "@/components/analyzer/MatchScoreCard";
@@ -27,6 +28,7 @@ import type {
   InputSource,
   LearningResource,
   LearningStatus,
+  PlannedSkillItem,
   RoleBenchmark,
   RoleSlug,
   RoleSummary,
@@ -61,7 +63,8 @@ export function AnalyzerClient({
   initialInputSource,
   historicalBanner,
 }: AnalyzerClientProps) {
-  const { authEnabled, user, progressRepo } = useSupabaseAuth();
+  const router = useRouter();
+  const { user, progressRepo } = useSupabaseAuth();
   const [role, setRole] = useState<RoleSlug>(initialRole);
   const [level, setLevel] = useState<ExperienceLevel>(initialLevel);
   const [benchmark, setBenchmark] = useState<RoleBenchmark>(initialBenchmark);
@@ -84,7 +87,13 @@ export function AnalyzerClient({
   const [cvWarnings, setCvWarnings] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
-  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [planSelection, setPlanSelection] = useState<{
+    signature: string;
+    skillIds: string[];
+  }>({
+    signature: "",
+    skillIds: [],
+  });
   const [step, setStep] = useState<"input" | "results">(
     initialUserSkills.length > 0 || Boolean(historicalBanner)
       ? "results"
@@ -175,6 +184,59 @@ export function AnalyzerClient({
 
   const roleName = roles.find((r) => r.slug === role)?.name ?? role;
 
+  const planSignature = `${role}|${level}|${metadata.versionTag}|${userSkillIds.join(",")}`;
+  const defaultPlanSkillIds = useMemo(() => {
+    const primary =
+      result.stages[1].length > 0
+        ? result.stages[1]
+        : result.stages[2].length > 0
+          ? result.stages[2]
+          : result.stages[3];
+    return primary.map((item) => item.skillId);
+  }, [result.stages]);
+
+  const validMissingIds = useMemo(
+    () => new Set(result.missingSkills.map((item) => item.skillId)),
+    [result.missingSkills]
+  );
+
+  const selectedPlanSkillIds = useMemo(() => {
+    if (planSelection.signature === planSignature) {
+      return planSelection.skillIds.filter((id) => validMissingIds.has(id));
+    }
+    return defaultPlanSkillIds;
+  }, [planSelection, planSignature, validMissingIds, defaultPlanSkillIds]);
+
+  function handleTogglePlanSkill(skillId: string) {
+    setSaveFeedback(null);
+    setPlanSelection((prev) => {
+      const base =
+        prev.signature === planSignature
+          ? prev.skillIds.filter((id) => validMissingIds.has(id))
+          : defaultPlanSkillIds;
+      const next = base.includes(skillId)
+        ? base.filter((id) => id !== skillId)
+        : [...base, skillId];
+      return { signature: planSignature, skillIds: next };
+    });
+  }
+
+  function handleSelectDefaultPlan() {
+    setSaveFeedback(null);
+    setPlanSelection({
+      signature: planSignature,
+      skillIds: defaultPlanSkillIds,
+    });
+  }
+
+  function handleSelectAllMissing() {
+    setSaveFeedback(null);
+    setPlanSelection({
+      signature: planSignature,
+      skillIds: result.missingSkills.map((item) => item.skillId),
+    });
+  }
+
   function handleAddSkill(skillId: string) {
     setSaveFeedback(null);
     setUserSkillIds((prev) =>
@@ -212,31 +274,59 @@ export function AnalyzerClient({
     }
   }
 
-  async function handleSaveAnalysis() {
+  async function handleTakeLearningPlan() {
+    const selectedSet = new Set(selectedPlanSkillIds);
+    const plannedSkills: PlannedSkillItem[] = result.missingSkills
+      .filter((item) => selectedSet.has(item.skillId))
+      .map((item) => ({
+        skillId: item.skillId,
+        skillName: item.skillName,
+        stage: item.stage,
+      }));
+
+    if (plannedSkills.length === 0) {
+      setSaveFeedback("Pilih minimal 1 skill untuk mulai rencana belajar.");
+      return;
+    }
+
     setSaving(true);
     setSaveFeedback(null);
     try {
-      await progressRepo.saveAnalysis({
+      const saved = await progressRepo.saveAnalysis({
         snapshotVersionTag: metadata.versionTag,
         roleSlug: role,
         experienceLevel: level,
         inputSource,
         userSkills: userSkillIds,
         matchScore: result.matchScore,
-        topMissingSkillNames: result.missingSkills
-          .slice(0, 3)
-          .map((m) => m.skillName),
+        topMissingSkillNames: plannedSkills.slice(0, 3).map((m) => m.skillName),
+        plannedSkills,
       });
-      setSaveSuccess(true);
-      setSaveFeedback(
-        user
-          ? "Hasil analisis tersimpan di akun Supabase kamu."
-          : "Hasil analisis tersimpan di browser perangkat ini."
+
+      const skillsToStart = plannedSkills.filter(
+        (item) => (learningProgress[item.skillId] ?? "todo") === "todo"
       );
+      if (skillsToStart.length > 0) {
+        await Promise.all(
+          skillsToStart.map((item) =>
+            progressRepo.setSkillProgress(item.skillId, "in_progress")
+          )
+        );
+        setLearningProgress((prev) => {
+          const next = { ...prev };
+          for (const item of skillsToStart) {
+            if ((next[item.skillId] ?? "todo") === "todo") {
+              next[item.skillId] = "in_progress";
+            }
+          }
+          return next;
+        });
+      }
+
+      router.push(`/history?open=${encodeURIComponent(saved.id)}`);
     } catch {
-      setSaveSuccess(false);
       setSaveFeedback(
-        "Gagal menyimpan hasil analisis saat ini. Silakan coba lagi."
+        "Gagal menyimpan rencana belajar saat ini. Silakan coba lagi."
       );
     } finally {
       setSaving(false);
@@ -456,12 +546,11 @@ export function AnalyzerClient({
               roleName={roleName}
               projectedScore={projectedScore}
               completedMissingCount={completedMissingIds.length}
+              selectedPlanCount={selectedPlanSkillIds.length}
               saving={saving}
               saveFeedback={saveFeedback}
-              saveSuccess={saveSuccess}
               isEmptyInput={userSkillIds.length === 0}
-              showSyncHint={authEnabled && !user}
-              onSave={() => void handleSaveAnalysis()}
+              onTakePlan={() => void handleTakeLearningPlan()}
               historicalBanner={showHistoricalNotice}
             />
 
@@ -475,8 +564,9 @@ export function AnalyzerClient({
                 </h2>
                 {result.matchedSkills.length === 0 ? (
                   <p className="text-sm text-[var(--color-ink-muted)]">
-                    Belum ada skill yang cocok dengan posisi ini. Klik Ubah
-                    Input Skill untuk menambahkan skill atau mengunggah CV.
+                    Belum ada skill yang cocok dengan posisi ini. Kembali ke
+                    langkah <strong>1 Masukkan Skill</strong> untuk menambahkan
+                    skill atau mengunggah CV.
                   </p>
                 ) : (
                   <ul className="flex flex-wrap gap-2">
@@ -527,8 +617,12 @@ export function AnalyzerClient({
                 resourcesBySkill={resourcesBySkill}
                 progress={learningProgress}
                 verifications={verifications}
+                selectedPlanSkillIds={selectedPlanSkillIds}
                 roleName={roleName}
                 projectedScore={projectedScore}
+                onTogglePlanSkill={handleTogglePlanSkill}
+                onSelectDefaultPlan={handleSelectDefaultPlan}
+                onSelectAllMissing={handleSelectAllMissing}
                 onStatusChange={(skillId, status) =>
                   void handleStatusChange(skillId, status)
                 }

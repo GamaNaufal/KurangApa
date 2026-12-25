@@ -10,7 +10,12 @@ export const metadata: Metadata = {
     "Lihat kembali hasil analisis celah skill yang tersimpan dan pantau progres belajar lintas profesi.",
 };
 
-export default async function HistoryPage() {
+export default async function HistoryPage(props: {
+  searchParams?: Promise<{ open?: string | string[] }>;
+} = {}) {
+  const params = props.searchParams ? await props.searchParams : {};
+  const initialOpenId =
+    typeof params.open === "string" ? params.open : undefined;
   const repo = getMarketRepository();
   const [meta, roles, skills] = await Promise.all([
     repo.getSnapshotMetadata(),
@@ -24,7 +29,7 @@ export default async function HistoryPage() {
         imageSrc="/images/banner-history.jpg"
         imagePosition="center 58%"
         title="Riwayat Analisis & Progres Belajar"
-        description="Buka ulang hasil analisis sebelumnya untuk mengecek ulang kecocokanmu setelah mempelajari skill baru."
+        description="Pantau rencana belajar yang kamu ambil untuk setiap profesi dan buka ulang analisis kapan saja."
         badge={
           <>
             <span
@@ -41,6 +46,7 @@ export default async function HistoryPage() {
           roles={roles}
           skills={skills}
           activeVersionTag={meta.versionTag}
+          initialOpenId={initialOpenId}
         />
       </div>
     </div>

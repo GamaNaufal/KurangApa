@@ -164,6 +164,12 @@ export interface SkillGapResult {
   stages: Record<PriorityStage, MissingSkillItem[]>;
 }
 
+export interface PlannedSkillItem {
+  skillId: string;
+  skillName: string;
+  stage: PriorityStage;
+}
+
 export interface SavedAnalysis {
   id: string;
   snapshotVersionTag: string;
@@ -173,6 +179,7 @@ export interface SavedAnalysis {
   userSkills: string[];
   matchScore: number;
   topMissingSkillNames: string[];
+  plannedSkills?: PlannedSkillItem[];
   createdAt: string;
 }
 
@@ -185,6 +192,7 @@ export interface SaveAnalysisInput {
   userSkills: string[];
   matchScore: number;
   topMissingSkillNames: string[];
+  plannedSkills?: PlannedSkillItem[];
 }
 
 export interface MarketSnapshotBundle {

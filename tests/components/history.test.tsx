@@ -12,7 +12,7 @@ describe("History page (/history)", () => {
     render(jsx);
     await waitFor(() => {
       expect(
-        screen.getByText(/Belum ada analisis yang disimpan/i)
+        screen.getByText(/Belum ada rencana belajar yang diambil/i)
       ).toBeInTheDocument();
     });
   });
@@ -28,14 +28,20 @@ describe("History page (/history)", () => {
       userSkills: ["sql", "excel"],
       matchScore: 23,
       topMissingSkillNames: ["Python", "Tableau"],
+      plannedSkills: [
+        { skillId: "python", skillName: "Python", stage: 1 },
+        { skillId: "tableau", skillName: "Tableau", stage: 2 },
+      ],
     });
-    await repo.setSkillProgress("sql", "done");
+    await repo.setSkillProgress("python", "done");
+    await repo.setSkillProgress("react", "done");
 
     const jsx = await HistoryPage();
     render(jsx);
 
     await waitFor(() => {
       expect(screen.getByText(/23%/)).toBeInTheDocument();
+      expect(screen.getByText(/1\/2 skill selesai/i)).toBeInTheDocument();
     });
 
     const reopenLink = screen.getByRole("link", { name: /Buka Ulang/i });
@@ -47,12 +53,12 @@ describe("History page (/history)", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Hapus$/i }));
     await waitFor(() => {
       expect(
-        screen.getByText(/Belum ada analisis yang disimpan/i)
+        screen.getByText(/Belum ada rencana belajar yang diambil/i)
       ).toBeInTheDocument();
     });
   });
 
-  test("keeps Progres Belajar hidden until a saved analysis is clicked and closes cleanly", async () => {
+  test("keeps Progres Belajar hidden until a saved analysis is clicked and filters strictly to that plan", async () => {
     const repo = new LocalProgressRepository();
     await repo.saveAnalysis({
       id: "bbbb2222-2222-4222-8222-222222222222",
@@ -62,9 +68,14 @@ describe("History page (/history)", () => {
       inputSource: "manual",
       userSkills: ["sql", "excel"],
       matchScore: 42,
-      topMissingSkillNames: ["Python"],
+      topMissingSkillNames: ["Python", "Tableau"],
+      plannedSkills: [
+        { skillId: "python", skillName: "Python", stage: 1 },
+        { skillId: "tableau", skillName: "Tableau", stage: 2 },
+      ],
     });
-    await repo.setSkillProgress("sql", "done");
+    await repo.setSkillProgress("python", "done");
+    await repo.setSkillProgress("react", "done");
 
     const jsx = await HistoryPage();
     render(jsx);
@@ -94,9 +105,10 @@ describe("History page (/history)", () => {
     expect(within(progressPanel).getByText("Terverifikasi")).toBeInTheDocument();
     expect(within(progressPanel).getByText("Dikuasai")).toBeInTheDocument();
     expect(within(progressPanel).getByText("Dipelajari")).toBeInTheDocument();
-    expect(
-      within(progressPanel).getByText(/Progres skill berlaku lintas profesi/i)
-    ).toBeInTheDocument();
+    // Shows only skills from this Data Analyst plan (not unrelated React)
+    expect(within(progressPanel).getByText("Python")).toBeInTheDocument();
+    expect(within(progressPanel).getByText("Tableau")).toBeInTheDocument();
+    expect(within(progressPanel).queryByText("React")).not.toBeInTheDocument();
     expect(analysisCardButton).toHaveAttribute("aria-expanded", "true");
 
     fireEvent.click(
@@ -117,11 +129,42 @@ describe("History page (/history)", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Hapus$/i }));
     await waitFor(() => {
       expect(
-        screen.getByText(/Belum ada analisis yang disimpan/i)
+        screen.getByText(/Belum ada rencana belajar yang diambil/i)
       ).toBeInTheDocument();
     });
     expect(
       screen.queryByRole("region", { name: /Ringkasan progres belajar/i })
     ).not.toBeInTheDocument();
+  });
+
+  test("auto-opens the learning plan panel when navigated with ?open=<id>", async () => {
+    const repo = new LocalProgressRepository();
+    await repo.saveAnalysis({
+      id: "cccc3333-3333-4333-8333-333333333333",
+      snapshotVersionTag: "sample-2026-12-22-v1",
+      roleSlug: "frontend-developer",
+      experienceLevel: "junior",
+      inputSource: "manual",
+      userSkills: ["html"],
+      matchScore: 20,
+      topMissingSkillNames: ["JavaScript"],
+      plannedSkills: [
+        { skillId: "javascript", skillName: "JavaScript", stage: 1 },
+      ],
+    });
+
+    const jsx = await HistoryPage({
+      searchParams: Promise.resolve({
+        open: "cccc3333-3333-4333-8333-333333333333",
+      }),
+    });
+    render(jsx);
+
+    await waitFor(() => {
+      const panel = screen.getByRole("region", {
+        name: /Ringkasan progres belajar/i,
+      });
+      expect(within(panel).getByText("JavaScript")).toBeInTheDocument();
+    });
   });
 });

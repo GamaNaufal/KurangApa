@@ -8,7 +8,11 @@ import { SkillQuizModal } from "@/components/analyzer/SkillQuizModal";
 import { RevealOnScroll } from "@/components/shared/RevealOnScroll";
 import { EmptyState, ErrorState, LoadingSkeleton } from "@/components/shared/StateViews";
 import { getQuizForSkill } from "@/data/skill-quizzes";
-import { EXPERIENCE_LEVEL_LABEL, LEARNING_STATUS_LABEL } from "@/lib/constants";
+import {
+  EXPERIENCE_LEVEL_LABEL,
+  LEARNING_STATUS_LABEL,
+  PRIORITY_STAGE_META,
+} from "@/lib/constants";
 import {
   loadSkillVerifications,
   saveSkillVerification,
@@ -16,6 +20,7 @@ import {
 } from "@/lib/verification-store";
 import type {
   LearningStatus,
+  PlannedSkillItem,
   RoleSummary,
   SavedAnalysis,
   SkillDefinition,
@@ -25,12 +30,31 @@ interface HistoryClientProps {
   roles: RoleSummary[];
   skills: SkillDefinition[];
   activeVersionTag: string;
+  initialOpenId?: string;
+}
+
+function resolveAnalysisPlanSkills(
+  item: SavedAnalysis,
+  skillIdByLowerName: Map<string, SkillDefinition>
+): PlannedSkillItem[] {
+  if (item.plannedSkills && item.plannedSkills.length > 0) {
+    return [...item.plannedSkills].sort((a, b) => a.stage - b.stage);
+  }
+  const matched: PlannedSkillItem[] = [];
+  for (const rawName of item.topMissingSkillNames) {
+    const found = skillIdByLowerName.get(rawName.trim().toLowerCase());
+    if (found) {
+      matched.push({ skillId: found.id, skillName: found.name, stage: 1 });
+    }
+  }
+  return matched;
 }
 
 export function HistoryClient({
   roles,
   skills,
   activeVersionTag,
+  initialOpenId,
 }: HistoryClientProps) {
   const { authEnabled, loading: authLoading, user, progressRepo, syncMessage, signOut } =
     useSupabaseAuth();
@@ -43,7 +67,7 @@ export function HistoryClient({
     null
   );
   const [selectedAnalysisId, setSelectedAnalysisId] = useState<string | null>(
-    null
+    initialOpenId ?? null
   );
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +79,10 @@ export function HistoryClient({
   );
   const skillNameMap = useMemo(
     () => new Map(skills.map((s) => [s.id, s.name])),
+    [skills]
+  );
+  const skillIdByLowerName = useMemo(
+    () => new Map(skills.map((s) => [s.name.toLowerCase(), s])),
     [skills]
   );
 
@@ -103,25 +131,28 @@ export function HistoryClient({
     }
   }
 
-  const trackedSkills = useMemo(
-    () =>
-      Object.entries(progress)
-        .filter(([, status]) => status !== "todo")
-        .sort((a, b) => (a[1] === "done" ? -1 : b[1] === "done" ? 1 : 0)),
-    [progress]
-  );
-
-  const doneCount = trackedSkills.filter(([, st]) => st === "done").length;
-  const inProgressCount = trackedSkills.filter(
-    ([, st]) => st === "in_progress"
-  ).length;
-  const verifiedCount = Object.values(verifications).filter(
-    (v) => v.passed
-  ).length;
   const selectedAnalysis = useMemo(
     () => analyses.find((item) => item.id === selectedAnalysisId) ?? null,
     [analyses, selectedAnalysisId]
   );
+
+  const selectedPlanSkills = useMemo(
+    () =>
+      selectedAnalysis
+        ? resolveAnalysisPlanSkills(selectedAnalysis, skillIdByLowerName)
+        : [],
+    [selectedAnalysis, skillIdByLowerName]
+  );
+
+  const doneCount = selectedPlanSkills.filter(
+    (s) => progress[s.skillId] === "done"
+  ).length;
+  const inProgressCount = selectedPlanSkills.filter(
+    (s) => progress[s.skillId] === "in_progress"
+  ).length;
+  const verifiedCount = selectedPlanSkills.filter(
+    (s) => verifications[s.skillId]?.passed
+  ).length;
 
   if (authLoading || !loaded) {
     return (
@@ -187,8 +218,8 @@ export function HistoryClient({
 
           {analyses.length === 0 ? (
             <EmptyState
-              title="Belum ada analisis yang disimpan"
-              description="Jalankan analisis skill atau CV lalu tekan tombol Simpan Hasil Analisis agar bisa dibandingkan kembali nanti."
+              title="Belum ada rencana belajar yang diambil"
+              description="Jalankan analisis skill atau CV, centang skill yang ingin dipelajari, lalu tekan Ambil Rencana Belajar untuk memantau progresnya di sini."
               action={
                 <Link href="/analyzer" className="btn-primary">
                   Buka Analyzer
@@ -212,6 +243,17 @@ export function HistoryClient({
                 }
                 const isOutdated = item.snapshotVersionTag !== activeVersionTag;
                 const isSelected = selectedAnalysis?.id === item.id;
+                const planSkills = resolveAnalysisPlanSkills(
+                  item,
+                  skillIdByLowerName
+                );
+                const planDoneCount = planSkills.filter(
+                  (s) => progress[s.skillId] === "done"
+                ).length;
+                const planPercent =
+                  planSkills.length > 0
+                    ? Math.round((planDoneCount / planSkills.length) * 100)
+                    : 0;
 
                 return (
                   <li
@@ -266,7 +308,7 @@ export function HistoryClient({
                             {item.matchScore}%
                           </span>
                           <span className="block text-[11px] text-[var(--color-ink-muted)]">
-                            {item.userSkills.length} skill dicatat
+                            Skor awal · {item.userSkills.length} skill dikuasai
                           </span>
                           <span
                             className={`mt-1 block text-[11px] font-medium ${
@@ -280,9 +322,32 @@ export function HistoryClient({
                         </div>
                       </div>
 
+                      {planSkills.length > 0 && (
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="text-[var(--color-ink-secondary)]">
+                              Progres rencana belajar
+                            </span>
+                            <span className="font-mono font-semibold text-[var(--color-ink)] tabular-nums">
+                              {planDoneCount}/{planSkills.length} skill selesai
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-surface-recessed)]">
+                            <div
+                              className={`h-full rounded-full transition-[width] duration-300 ${
+                                planPercent === 100
+                                  ? "bg-[var(--color-status-done)]"
+                                  : "bg-[var(--color-accent)]"
+                              }`}
+                              style={{ width: `${planPercent}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+
                       {item.topMissingSkillNames.length > 0 && (
                         <p className="text-xs text-[var(--color-ink-secondary)]">
-                          Prioritas utama saat itu:{" "}
+                          Fokus utama:{" "}
                           <span className="font-medium text-[var(--color-ink)]">
                             {item.topMissingSkillNames.join(", ")}
                           </span>
@@ -337,7 +402,8 @@ export function HistoryClient({
                   · {EXPERIENCE_LEVEL_LABEL[selectedAnalysis.experienceLevel]}
                 </p>
                 <p className="text-xs text-[var(--color-ink-muted)]">
-                  Progres skill berlaku lintas profesi.
+                  Daftar skill khusus rencana ini. Status & lencana tetap
+                  sinkron jika skill muncul di profesi lain.
                 </p>
               </div>
               <button
@@ -377,26 +443,36 @@ export function HistoryClient({
             </div>
           </div>
 
-          {trackedSkills.length === 0 ? (
+          {selectedPlanSkills.length === 0 ? (
             <p className="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 text-xs leading-relaxed text-[var(--color-ink-muted)]">
-              Belum ada progres belajar tercatat. Tandai skill pada halaman
-              Analyzer untuk memantau perkembanganmu di sini.
+              Riwayat lama ini belum menyimpan daftar skill rencana belajar.
+              Klik <strong>Buka Ulang</strong> lalu tekan{" "}
+              <strong>Ambil Rencana Belajar</strong> untuk memantau progresnya
+              di sini.
             </p>
           ) : (
             <ul className="divide-y divide-[var(--color-border)]">
-              {trackedSkills.map(([skillId, status]) => {
+              {selectedPlanSkills.map((planItem) => {
+                const skillId = planItem.skillId;
+                const status = progress[skillId] ?? "todo";
                 const verification = verifications[skillId];
                 const hasQuiz = Boolean(getQuizForSkill(skillId));
+                const stageMeta = PRIORITY_STAGE_META[planItem.stage];
                 return (
                 <li
                   key={skillId}
                   className="flex flex-wrap items-center justify-between gap-2 py-3"
                 >
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-sm font-medium text-[var(--color-ink)]">
-                        {skillNameMap.get(skillId) ?? skillId}
+                        {skillNameMap.get(skillId) ?? planItem.skillName}
                       </p>
+                      <span
+                        className={`rounded-[8px] border px-2 py-0.5 text-[10px] font-medium ${stageMeta.badgeClass}`}
+                      >
+                        Tahap {planItem.stage}
+                      </span>
                       {verification?.passed && (
                         <span className="rounded-[8px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-status-done-ink)]">
                           Terverifikasi {verification.bestScore}%

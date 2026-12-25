@@ -48,6 +48,10 @@ export class LocalProgressRepository implements ProgressRepository {
   }
 
   async saveAnalysis(input: SaveAnalysisInput): Promise<SavedAnalysis> {
+    const plannedSkills =
+      input.plannedSkills && input.plannedSkills.length > 0
+        ? input.plannedSkills
+        : undefined;
     const entry: SavedAnalysis = {
       id: input.id ?? generateId(),
       snapshotVersionTag: input.snapshotVersionTag,
@@ -56,7 +60,12 @@ export class LocalProgressRepository implements ProgressRepository {
       inputSource: input.inputSource,
       userSkills: Array.from(new Set(input.userSkills)).sort(),
       matchScore: input.matchScore,
-      topMissingSkillNames: input.topMissingSkillNames.slice(0, 3),
+      topMissingSkillNames: (
+        plannedSkills
+          ? plannedSkills.map((p) => p.skillName)
+          : input.topMissingSkillNames
+      ).slice(0, 3),
+      ...(plannedSkills ? { plannedSkills } : {}),
       createdAt: new Date().toISOString(),
     };
     const existing = await this.listSavedAnalyses();

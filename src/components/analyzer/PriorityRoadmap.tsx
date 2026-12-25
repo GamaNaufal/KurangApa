@@ -22,8 +22,12 @@ interface PriorityRoadmapProps {
   resourcesBySkill: Record<string, LearningResource[]>;
   progress: Record<string, LearningStatus>;
   verifications: Record<string, SkillVerificationRecord>;
+  selectedPlanSkillIds: string[];
   roleName: string;
   projectedScore: number;
+  onTogglePlanSkill: (skillId: string) => void;
+  onSelectDefaultPlan: () => void;
+  onSelectAllMissing: () => void;
   onStatusChange: (skillId: string, status: LearningStatus) => void;
   onStartQuiz: (skillId: string) => void;
   onRecheckInput: () => void;
@@ -37,8 +41,12 @@ export function PriorityRoadmap({
   resourcesBySkill,
   progress,
   verifications,
+  selectedPlanSkillIds,
   roleName,
   projectedScore,
+  onTogglePlanSkill,
+  onSelectDefaultPlan,
+  onSelectAllMissing,
   onStatusChange,
   onStartQuiz,
   onRecheckInput,
@@ -80,16 +88,39 @@ export function PriorityRoadmap({
     Boolean(getQuizForSkill(item.skillId))
   ).length;
 
+  const selectedPlanSet = new Set(selectedPlanSkillIds);
+  const allMissingSelected =
+    result.missingSkills.length > 0 &&
+    selectedPlanSet.size === result.missingSkills.length;
+
   return (
     <section aria-label="Rekomendasi prioritas belajar" className="space-y-6">
-      <div className="space-y-1">
-        <h2 className="text-xl font-medium tracking-[-0.015em] text-[var(--color-ink)] sm:text-2xl">
-          Rekomendasi Prioritas Belajar
-        </h2>
-        <p className="text-sm text-[var(--color-ink-muted)]">
-          Diurutkan dari skill yang paling sering diminta industri dan paling
-          besar mengangkat skor kecocokanmu.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h2 className="text-xl font-medium tracking-[-0.015em] text-[var(--color-ink)] sm:text-2xl">
+            Rekomendasi Prioritas Belajar
+          </h2>
+          <p className="text-sm text-[var(--color-ink-muted)]">
+            Centang skill yang ingin dipelajari (bawaan: Tahap 1), lalu klik{" "}
+            <strong className="font-medium text-[var(--color-ink)]">
+              Ambil Rencana Belajar
+            </strong>{" "}
+            di atas untuk memantau progresnya di Riwayat.
+          </p>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-3">
+          <span className="font-mono text-xs font-medium text-[var(--color-ink-secondary)] tabular-nums">
+            {selectedPlanSet.size}/{result.missingSkills.length} dipilih
+          </span>
+          <button
+            type="button"
+            onClick={allMissingSelected ? onSelectDefaultPlan : onSelectAllMissing}
+            className="text-xs font-semibold text-[var(--color-ink)] underline underline-offset-4 transition-colors hover:text-[var(--color-accent)]"
+          >
+            {allMissingSelected ? "Hanya Tahap 1" : "Pilih Semua"}
+          </button>
+        </div>
       </div>
 
       {STAGE_ORDER.map((stage) => {
@@ -121,6 +152,7 @@ export function PriorityRoadmap({
                 const resources = resourcesBySkill[item.skillId] ?? [];
                 const quiz = getQuizForSkill(item.skillId);
                 const verification = verifications[item.skillId];
+                const isPlanned = selectedPlanSet.has(item.skillId);
 
                 return (
                   <article
@@ -130,8 +162,24 @@ export function PriorityRoadmap({
                     }`}
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="space-y-1">
+                      <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
+                          <label
+                            className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-[10px] border px-2.5 text-[11px] font-medium transition-colors cursor-pointer select-none ${
+                              isPlanned
+                                ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent-soft-ink)]"
+                                : "border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-ink-muted)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-ink)]"
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isPlanned}
+                              onChange={() => onTogglePlanSkill(item.skillId)}
+                              aria-label={`Masukkan ${item.skillName} ke rencana belajar`}
+                              className="h-3.5 w-3.5 accent-[#c83713]"
+                            />
+                            <span>{isPlanned ? "Masuk rencana" : "Pilih"}</span>
+                          </label>
                           <h4 className="text-base font-semibold text-[var(--color-ink)]">
                             {item.skillName}
                           </h4>
