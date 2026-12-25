@@ -13,6 +13,7 @@ import {
   LEARNING_STATUS_LABEL,
   PRIORITY_STAGE_META,
 } from "@/lib/constants";
+import { resolveAnalysisPlanSkills } from "@/lib/learning-plan";
 import {
   loadSkillVerifications,
   saveSkillVerification,
@@ -20,7 +21,6 @@ import {
 } from "@/lib/verification-store";
 import type {
   LearningStatus,
-  PlannedSkillItem,
   RoleSummary,
   SavedAnalysis,
   SkillDefinition,
@@ -31,23 +31,6 @@ interface HistoryClientProps {
   skills: SkillDefinition[];
   activeVersionTag: string;
   initialOpenId?: string;
-}
-
-function resolveAnalysisPlanSkills(
-  item: SavedAnalysis,
-  skillIdByLowerName: Map<string, SkillDefinition>
-): PlannedSkillItem[] {
-  if (item.plannedSkills && item.plannedSkills.length > 0) {
-    return [...item.plannedSkills].sort((a, b) => a.stage - b.stage);
-  }
-  const matched: PlannedSkillItem[] = [];
-  for (const rawName of item.topMissingSkillNames) {
-    const found = skillIdByLowerName.get(rawName.trim().toLowerCase());
-    if (found) {
-      matched.push({ skillId: found.id, skillName: found.name, stage: 1 });
-    }
-  }
-  return matched;
 }
 
 export function HistoryClient({
@@ -231,16 +214,6 @@ export function HistoryClient({
               {analyses.map((item) => {
                 const roleName =
                   roleNameMap.get(item.roleSlug) ?? item.roleSlug;
-                const reopenParams = new URLSearchParams({
-                  role: item.roleSlug,
-                  level: item.experienceLevel,
-                  source: item.inputSource,
-                  savedScore: String(item.matchScore),
-                  savedVersion: item.snapshotVersionTag,
-                });
-                if (item.userSkills.length > 0) {
-                  reopenParams.set("skills", item.userSkills.join(","));
-                }
                 const isOutdated = item.snapshotVersionTag !== activeVersionTag;
                 const isSelected = selectedAnalysis?.id === item.id;
                 const planSkills = resolveAnalysisPlanSkills(
@@ -254,6 +227,12 @@ export function HistoryClient({
                   planSkills.length > 0
                     ? Math.round((planDoneCount / planSkills.length) * 100)
                     : 0;
+                const learnCtaLabel =
+                  planSkills.length > 0 && planDoneCount === planSkills.length
+                    ? "Lihat Program"
+                    : planDoneCount > 0
+                      ? "Lanjut Belajar"
+                      : "Mulai Belajar";
 
                 return (
                   <li
@@ -356,18 +335,18 @@ export function HistoryClient({
 
                       {isOutdated && (
                         <p className="text-[11px] text-[var(--color-status-progress-ink)]">
-                          Data lowongan sudah diperbarui. Membuka ulang akan
-                          menghitung ulang skormu dengan data terbaru.
+                          Data lowongan sudah diperbarui. Cek ulang skor terbaru
+                          melalui halaman Program Belajar.
                         </p>
                       )}
                     </button>
 
                     <div className="flex flex-wrap gap-2 px-5 pb-5 pt-2">
                       <Link
-                        href={`/analyzer?${reopenParams.toString()}`}
+                        href={`/learn/${encodeURIComponent(item.id)}`}
                         className="btn-primary"
                       >
-                        Buka Ulang
+                        {learnCtaLabel}
                       </Link>
                       <button
                         type="button"
@@ -445,10 +424,9 @@ export function HistoryClient({
 
           {selectedPlanSkills.length === 0 ? (
             <p className="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 text-xs leading-relaxed text-[var(--color-ink-muted)]">
-              Riwayat lama ini belum menyimpan daftar skill rencana belajar.
-              Klik <strong>Buka Ulang</strong> lalu tekan{" "}
-              <strong>Ambil Rencana Belajar</strong> untuk memantau progresnya
-              di sini.
+              Riwayat lama ini belum menyimpan daftar modul belajar. Buka{" "}
+              <strong>Mulai Belajar</strong> atau jalankan analisis baru untuk
+              menyusun rencana belajarnya.
             </p>
           ) : (
             <ul className="divide-y divide-[var(--color-border)]">

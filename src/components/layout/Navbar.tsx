@@ -190,7 +190,11 @@ export function Navbar() {
   }, []);
 
   const routeActiveHref =
-    NAV_ITEMS.find((item) => pathname === item.href)?.href ?? "";
+    NAV_ITEMS.find(
+      (item) =>
+        pathname === item.href ||
+        (item.href === "/history" && pathname.startsWith("/learn"))
+    )?.href ?? "";
   const effectiveActiveHref = pendingHref ?? routeActiveHref;
 
   useEffect(() => {

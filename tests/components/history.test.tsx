@@ -44,10 +44,10 @@ describe("History page (/history)", () => {
       expect(screen.getByText(/1\/2 skill selesai/i)).toBeInTheDocument();
     });
 
-    const reopenLink = screen.getByRole("link", { name: /Buka Ulang/i });
-    expect(reopenLink).toHaveAttribute(
+    const learnLink = screen.getByRole("link", { name: /Lanjut Belajar/i });
+    expect(learnLink).toHaveAttribute(
       "href",
-      expect.stringContaining("/analyzer?role=data-analyst&level=entry")
+      "/learn/aaaa1111-1111-4111-8111-111111111111"
     );
 
     fireEvent.click(screen.getByRole("button", { name: /^Hapus$/i }));
