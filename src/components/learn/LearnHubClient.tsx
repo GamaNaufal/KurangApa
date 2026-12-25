@@ -131,14 +131,6 @@ export function LearnHubClient({ roles, skills }: LearnHubClientProps) {
 
   return (
     <div className="space-y-8">
-      <AuthPanel
-        user={user}
-        authEnabled={authEnabled}
-        syncMessage={syncMessage}
-        redirectNext="/learn"
-        onSignOut={signOut}
-      />
-
       {error && (
         <ErrorState
           title="Gagal memuat program belajar"
@@ -400,6 +392,14 @@ export function LearnHubClient({ roles, skills }: LearnHubClientProps) {
           )}
         </div>
       </RevealOnScroll>
+
+      <AuthPanel
+        user={user}
+        authEnabled={authEnabled}
+        syncMessage={syncMessage}
+        redirectNext="/learn"
+        onSignOut={signOut}
+      />
     </div>
   );
 }

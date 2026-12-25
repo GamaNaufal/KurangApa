@@ -18,11 +18,11 @@ import { getMarketRepository } from "@/lib/repositories";
 const WORKFLOW_INDEX = [
   {
     num: "01",
-    title: "Masukkan skill atau unggah CV",
+    title: "Unggah CV atau masukkan skill",
     detail:
-      "Mulai dari langkah input fokus: pilih profesi dan level, ketik skill yang kamu kuasai (misalnya Postgres otomatis terbaca PostgreSQL), atau unggah CV PDF/DOCX maks. 4 MB. File tidak disimpan.",
+      "Pilih profesi dan level tujuan, lalu unggah CV (PDF/DOCX maks. 4 MB) atau pilih skill manual. Sistem otomatis mengenali variasi nama skill tanpa menyimpan file CV-mu.",
     href: "/analyzer",
-    cta: "Mulai Input",
+    cta: "Mulai Analisis",
   },
   {
     num: "02",
@@ -108,7 +108,7 @@ export default async function HomePage() {
             </div>
 
             <div
-              className="ka-hero-stagger relative z-10 mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm text-[var(--color-ink-secondary)]"
+              className="ka-hero-stagger relative z-10 mt-5 flex flex-col items-center gap-2 text-sm text-[var(--color-ink-secondary)]"
               style={{ animationDelay: "220ms" }}
             >
               <Link
@@ -117,9 +117,9 @@ export default async function HomePage() {
               >
                 Atau jelajahi tren pasar kerja dulu
               </Link>
-              <span className="inline-flex min-h-[40px] items-center rounded-full border border-white/60 bg-white/80 px-4 text-[var(--color-ink-secondary)] shadow-[0_2px_10px_rgba(9,9,11,0.05)] backdrop-blur-md">
-                Tanpa login, file CV tidak disimpan
-              </span>
+              <p className="text-xs font-medium text-[#27272A] drop-shadow-[0_1px_10px_rgba(255,255,255,0.9)]">
+                Gratis tanpa login · file CV tidak disimpan
+              </p>
             </div>
           </div>
         </div>
@@ -235,7 +235,7 @@ export default async function HomePage() {
           <ScrollParallax mode="range" shiftY={14}>
             <div className="mb-8 sm:mb-10">
               <h2 className="text-[clamp(1.75rem,3vw,2.5rem)] font-medium leading-[1.15] tracking-[-0.025em] text-[var(--color-ink)]">
-                Alur diagnostik dalam tiga tahap.
+                Cara kerja KurangApa dalam tiga langkah.
               </h2>
             </div>
           </ScrollParallax>

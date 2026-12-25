@@ -399,30 +399,38 @@ export function LearnProgramClient({
                           <h5 className="text-base font-semibold text-[var(--color-ink)]">
                             {skillName}
                           </h5>
-                          <span
-                            className={`text-xs font-semibold ${
-                              moduleDone
-                                ? "text-[var(--color-status-done-ink)]"
-                                : materialDone
-                                  ? "text-[var(--color-status-progress-ink)]"
-                                  : "text-[var(--color-ink-muted)]"
-                            }`}
-                          >
-                            {verification?.passed
-                              ? `Terverifikasi ${verification.bestScore}%`
-                              : moduleDone
-                                ? "Selesai"
-                                : materialDone
-                                  ? "Materi selesai · lanjut kuis"
-                                  : "Belum selesai"}
-                          </span>
+                          {(verification?.passed || moduleDone || materialDone) && (
+                            <span
+                              className={`text-xs font-semibold ${
+                                moduleDone
+                                  ? "text-[var(--color-status-done-ink)]"
+                                  : "text-[var(--color-status-progress-ink)]"
+                              }`}
+                            >
+                              {verification?.passed
+                                ? `Terverifikasi ${verification.bestScore}%`
+                                : moduleDone
+                                  ? "Selesai"
+                                  : "Materi selesai · lanjut kuis"}
+                            </span>
+                          )}
                         </div>
 
                         {/* Step 1: Learning Materials */}
                         <div className="space-y-2.5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="text-xs font-semibold text-[var(--color-ink-secondary)]">
-                              1. Pelajari Materi
+                            <p className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--color-ink-secondary)]">
+                              <span
+                                aria-hidden="true"
+                                className={`inline-flex h-5 w-5 items-center justify-center rounded-full font-mono text-[11px] ${
+                                  materialDone
+                                    ? "bg-[var(--color-status-done)] text-white"
+                                    : "bg-[var(--color-surface-recessed)] text-[var(--color-ink)]"
+                                }`}
+                              >
+                                {materialDone ? "✓" : "1"}
+                              </span>
+                              <span>Pelajari Materi</span>
                             </p>
                             <label className="inline-flex items-center gap-2 text-xs font-medium text-[var(--color-ink)] cursor-pointer select-none">
                               <input
@@ -500,12 +508,24 @@ export function LearnProgramClient({
                         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-3.5">
                           {quiz ? (
                             <>
-                              <p className="text-xs text-[var(--color-ink-muted)]">
-                                {verification?.passed
-                                  ? "2. Kuis lulus. Kamu bisa mengulang kapan saja."
-                                  : materialDone
-                                    ? "2. Selesaikan kuis 3 soal (minimal 2 benar) untuk menuntaskan modul ini."
-                                    : "2. Selesaikan materi di atas terlebih dulu untuk membuka kuis."}
+                              <p className="inline-flex items-center gap-2 text-xs text-[var(--color-ink-muted)]">
+                                <span
+                                  aria-hidden="true"
+                                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-semibold ${
+                                    moduleDone
+                                      ? "bg-[var(--color-status-done)] text-white"
+                                      : "bg-[var(--color-surface-recessed)] text-[var(--color-ink)]"
+                                  }`}
+                                >
+                                  {moduleDone ? "✓" : "2"}
+                                </span>
+                                <span>
+                                  {verification?.passed
+                                    ? "Kuis lulus. Kamu bisa mengulang kapan saja."
+                                    : materialDone
+                                      ? "Selesaikan kuis 3 soal (minimal 2 benar) untuk menuntaskan modul ini."
+                                      : "Selesaikan materi di atas terlebih dulu untuk membuka kuis."}
+                                </span>
                               </p>
                               <button
                                 type="button"
@@ -526,12 +546,24 @@ export function LearnProgramClient({
                             </>
                           ) : (
                             <>
-                              <p className="text-xs text-[var(--color-ink-muted)]">
-                                {moduleDone
-                                  ? "2. Modul sudah ditandai selesai."
-                                  : materialDone
-                                    ? "2. Modul ini belum memiliki kuis; tekan tombol di kanan untuk menuntaskan modul."
-                                    : "2. Selesaikan materi di atas terlebih dulu untuk menuntaskan modul."}
+                              <p className="inline-flex items-center gap-2 text-xs text-[var(--color-ink-muted)]">
+                                <span
+                                  aria-hidden="true"
+                                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-semibold ${
+                                    moduleDone
+                                      ? "bg-[var(--color-status-done)] text-white"
+                                      : "bg-[var(--color-surface-recessed)] text-[var(--color-ink)]"
+                                  }`}
+                                >
+                                  {moduleDone ? "✓" : "2"}
+                                </span>
+                                <span>
+                                  {moduleDone
+                                    ? "Modul sudah ditandai selesai."
+                                    : materialDone
+                                      ? "Modul ini belum memiliki kuis; tekan tombol di kanan untuk menuntaskan modul."
+                                      : "Selesaikan materi di atas terlebih dulu untuk menuntaskan modul."}
+                                </span>
                               </p>
                               <button
                                 type="button"

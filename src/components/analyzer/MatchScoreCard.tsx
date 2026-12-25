@@ -94,11 +94,23 @@ export function MatchScoreCard({
         )}
       </div>
 
-      <div className="relative h-3 w-full overflow-hidden rounded-full bg-[var(--color-surface-recessed)]">
-        <div
-          className="relative h-full rounded-full bg-[var(--color-accent)] transition-[width] duration-300"
-          style={{ width: `${result.matchScore}%` }}
-        />
+      <div className="space-y-2">
+        <div className="relative h-3 w-full overflow-hidden rounded-full bg-[var(--color-surface-recessed)]">
+          <div
+            className="relative h-full rounded-full bg-[var(--color-accent)] transition-[width] duration-300"
+            style={{ width: `${result.matchScore}%` }}
+          />
+        </div>
+        {hasMissingSkills && selectedPlanCount > 0 && (
+          <p className="text-xs text-[var(--color-ink-muted)]">
+            {selectedPlanCount} skill sudah dipilih di bawah. Kamu bisa menambah
+            atau mengurangi pilihan sebelum menekan{" "}
+            <strong className="font-medium text-[var(--color-ink)]">
+              Mulai Program Belajar
+            </strong>
+            .
+          </p>
+        )}
       </div>
 
       {isEmptyInput && (

@@ -65,7 +65,7 @@ export function CvDropzone({ onSkillsExtracted }: CvDropzoneProps) {
       const skills = data.skills ?? [];
       const warnings = data.warnings ?? [];
       setStatusMessage(
-        `Terbaca ${data.extractedCharCount ?? 0} karakter dari ${data.fileName ?? file.name}. Ditemukan ${skills.length} skill.`
+        `Berhasil membaca ${data.fileName ?? file.name}. Ditemukan ${skills.length} skill dan sudah ditambahkan ke daftar.`
       );
       onSkillsExtracted({
         skills,

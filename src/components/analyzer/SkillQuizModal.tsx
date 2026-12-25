@@ -142,16 +142,14 @@ export function SkillQuizModal({
               {finalPassed ? (
                 <>
                   Pemahamanmu untuk <strong>{quiz.skillName}</strong> lolos
-                  batas minimal ({QUIZ_PASS_PERCENT}%). Status skill otomatis
-                  ditandai <strong>Sudah Dikuasai</strong> dan mendapat lencana{" "}
-                  <strong>Terverifikasi</strong>.
+                  ujian. Modul ini otomatis ditandai <strong>Selesai</strong>{" "}
+                  dan mendapat lencana <strong>Terverifikasi</strong>.
                 </>
               ) : (
                 <>
                   Kamu butuh minimal <strong>2 dari {total}</strong> jawaban
-                  benar ({QUIZ_PASS_PERCENT}%) untuk mendapat lencana
-                  Terverifikasi. Coba pelajari kembali tautan materinya lalu
-                  ulangi kuis ini.
+                  benar untuk lulus. Pelajari kembali materinya lalu ulangi kuis
+                  ini.
                 </>
               )}
             </p>
