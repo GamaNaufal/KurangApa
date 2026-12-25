@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { vi } from "vitest";
 import AnalyzerPage from "@/app/analyzer/page";
 import { LocalProgressRepository } from "@/lib/repositories/local-progress-repo";
@@ -17,7 +17,7 @@ describe("Analyzer page (/analyzer)", () => {
     mockPush.mockClear();
   });
 
-  test("follows sequential flow: input skills, customize plan checklist, then take learning plan to history", async () => {
+  test("follows sequential flow: input skills, select missing skills, and launch Program Belajar", async () => {
     const jsx = await AnalyzerPage({
       searchParams: Promise.resolve({ role: "data-analyst", level: "entry" }),
     });
@@ -27,7 +27,6 @@ describe("Analyzer page (/analyzer)", () => {
       screen.getByRole("heading", { name: /CV & Skill-Gap Analyzer/i })
     ).toBeInTheDocument();
 
-    // Step 1 (input) shows first; Step 2 (results) is hidden initially
     expect(document.getElementById("analyzer-input-panel")).toBeVisible();
     expect(document.getElementById("analyzer-results-panel")).not.toBeVisible();
 
@@ -36,9 +35,9 @@ describe("Analyzer page (/analyzer)", () => {
     fireEvent.change(searchInput, { target: { value: "Postgres" } });
     fireEvent.click(screen.getByRole("option", { name: /PostgreSQL/i }));
 
-    // Proceed to Step 2 (Results & Recommendations)
+    // Proceed to Step 2
     fireEvent.click(
-      screen.getByRole("button", { name: /Lihat Hasil & Rekomendasi/i })
+      screen.getByRole("button", { name: /Lihat Hasil & Pilih Belajar/i })
     );
 
     await waitFor(() => {
@@ -47,22 +46,14 @@ describe("Analyzer page (/analyzer)", () => {
       expect(Number.parseInt(scoreText ?? "0", 10)).toBeGreaterThan(0);
     });
 
-    // Mark SQL (top missing skill) as Sudah Dikuasai -> projected score increases
-    const sqlGroup = screen.getByRole("group", { name: /Status belajar SQL/i });
-    fireEvent.click(within(sqlGroup).getByRole("button", { name: /Sudah Dikuasai/i }));
-
-    await waitFor(() => {
-      expect(screen.getByTestId("projected-score-banner")).toBeInTheDocument();
-    });
-
     // Stage 1 checkboxes are checked by default; unchecking SQL decrements count
     const sqlCheckbox = screen.getByRole("checkbox", {
-      name: /Masukkan SQL ke rencana belajar/i,
+      name: /Masukkan SQL ke program belajar/i,
     });
     expect(sqlCheckbox).toBeChecked();
 
     const planButton = screen.getByRole("button", {
-      name: /Ambil Rencana Belajar \(\d+\)/i,
+      name: /Mulai Program Belajar \(\d+\)/i,
     });
     const initialCount = Number.parseInt(
       planButton.textContent?.match(/\d+/)?.[0] ?? "0",
@@ -73,13 +64,13 @@ describe("Analyzer page (/analyzer)", () => {
     fireEvent.click(sqlCheckbox);
     expect(
       screen.getByRole("button", {
-        name: new RegExp(`Ambil Rencana Belajar \\(${initialCount - 1}\\)`),
+        name: new RegExp(`Mulai Program Belajar \\(${initialCount - 1}\\)`),
       })
     ).toBeInTheDocument();
 
-    // Take learning plan -> saves plannedSkills and navigates to /history?open=<id>
+    // Start learning program -> saves plannedSkills and navigates directly to /learn/<id>
     fireEvent.click(
-      screen.getByRole("button", { name: /Ambil Rencana Belajar/i })
+      screen.getByRole("button", { name: /Mulai Program Belajar/i })
     );
 
     await waitFor(async () => {
@@ -92,7 +83,7 @@ describe("Analyzer page (/analyzer)", () => {
         saved[0].plannedSkills?.some((item) => item.skillId === "sql")
       ).toBe(false);
       expect(mockPush).toHaveBeenCalledWith(
-        `/history?open=${encodeURIComponent(saved[0].id)}`
+        `/learn/${encodeURIComponent(saved[0].id)}`
       );
     });
   });
@@ -143,7 +134,7 @@ describe("Analyzer page (/analyzer)", () => {
     expect(resultsPanel).not.toBeVisible();
 
     fireEvent.click(
-      screen.getByRole("button", { name: /Lihat Hasil & Rekomendasi/i })
+      screen.getByRole("button", { name: /Lihat Hasil & Pilih Belajar/i })
     );
     expect(inputPanel).not.toBeVisible();
     expect(resultsPanel).toBeVisible();
@@ -151,47 +142,5 @@ describe("Analyzer page (/analyzer)", () => {
     fireEvent.click(screen.getByRole("button", { name: /1\s*Masukkan Skill/i }));
     expect(inputPanel).toBeVisible();
     expect(resultsPanel).not.toBeVisible();
-  });
-
-  test("completes SQL quick quiz and awards Terverifikasi badge while marking skill done", async () => {
-    const jsx = await AnalyzerPage({
-      searchParams: Promise.resolve({ role: "data-analyst", level: "entry" }),
-    });
-    render(jsx);
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /Lihat Hasil & Rekomendasi/i })
-    );
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /Uji Skill SQL \(3 soal\)/i })
-    );
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-
-    // Q1: HAVING
-    fireEvent.click(screen.getByRole("button", { name: /HAVING/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Soal Berikutnya/i }));
-
-    // Q2: LEFT JOIN
-    fireEvent.click(screen.getByRole("button", { name: /LEFT JOIN/i }));
-    fireEvent.click(screen.getByRole("button", { name: /Soal Berikutnya/i }));
-
-    // Q3: COUNT(DISTINCT email)
-    fireEvent.click(
-      screen.getByRole("button", { name: /COUNT\(DISTINCT email\)/i })
-    );
-    fireEvent.click(screen.getByRole("button", { name: /Lihat Skor Kuis/i }));
-
-    await waitFor(() => {
-      expect(screen.getByText(/Selamat, skill terverifikasi!/i)).toBeInTheDocument();
-      expect(screen.getByText("100%")).toBeInTheDocument();
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: /Selesai & Lanjut/i }));
-
-    await waitFor(() => {
-      expect(screen.getByText(/Terverifikasi 100%/i)).toBeInTheDocument();
-      expect(screen.getByTestId("projected-score-banner")).toBeInTheDocument();
-    });
   });
 });

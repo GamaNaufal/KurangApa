@@ -62,7 +62,7 @@ export function useSupabaseAuth(): UseSupabaseAuthState {
             });
           if (active && (syncedAnalysesCount > 0 || syncedProgressCount > 0)) {
             setSyncMessage(
-              `Sinkronisasi selesai: ${syncedAnalysesCount} riwayat dan ${syncedProgressCount} progres belajar digabung ke akunmu.`
+              `Sinkronisasi selesai: ${syncedAnalysesCount} program belajar dan ${syncedProgressCount} progres digabung ke akunmu.`
             );
           }
         } catch {

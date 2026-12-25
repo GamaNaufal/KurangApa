@@ -28,25 +28,6 @@ export default async function TrendsPage() {
         imagePosition="center 62%"
         title="Dashboard Tren Pasar Kerja"
         description="Pantau skill yang paling sering diminta, skill kunci tiap profesi, sistem kerja, dan perubahan kebutuhan dari Entry hingga Senior."
-        badge={
-          <>
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 rounded-full bg-[var(--color-accent)]"
-            />
-            <span className="font-mono font-semibold tabular-nums">
-              {metadataSnap.cleanJobCount}
-            </span>
-            <span className="text-[var(--color-ink-muted)]">lowongan</span>
-            <span aria-hidden="true" className="text-[var(--color-zinc-300)]">
-              ·
-            </span>
-            <span className="font-mono font-semibold tabular-nums">
-              {roles.length}
-            </span>
-            <span className="text-[var(--color-ink-muted)]">profesi</span>
-          </>
-        }
       />
 
       <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">

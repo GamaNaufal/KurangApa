@@ -57,25 +57,6 @@ export default async function MethodologyPage() {
         imagePosition="center 46%"
         title="Cara Kerja Penilaian"
         description="Supaya kamu yakin dengan hasil skormu, berikut penjelasan sederhana tentang cara KurangApa mengolah data lowongan dan menilai kecocokan skill."
-        badge={
-          <>
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 rounded-full bg-[var(--color-series-tfidf)]"
-            />
-            <span className="font-mono font-semibold tabular-nums">
-              {skills.length}
-            </span>
-            <span className="text-[var(--color-ink-muted)]">skill</span>
-            <span aria-hidden="true" className="text-[var(--color-zinc-300)]">
-              ·
-            </span>
-            <span className="font-mono font-semibold tabular-nums">
-              {roles.length}
-            </span>
-            <span className="text-[var(--color-ink-muted)]">profesi</span>
-          </>
-        }
       />
 
       <div className="mx-auto max-w-[1120px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8 space-y-10">
@@ -222,10 +203,10 @@ export default async function MethodologyPage() {
                 sementara untuk mendeteksi daftar skill dan tidak pernah disimpan.
               </li>
               <li>
-                Penanda <strong>Sudah Dikuasai</strong> bersifat evaluasi
-                mandiri, sedangkan lencana <strong>Terverifikasi</strong> hanya
-                diberikan setelah lulus kuis pemahaman singkat 3 soal (minimal
-                67%).
+                Di dalam <strong>Program Belajar</strong>, setiap modul berkuis
+                diselesaikan setelah mempelajari materi dan lulus kuis singkat
+                3 soal (minimal 2 jawaban benar) untuk meraih lencana{" "}
+                <strong>Terverifikasi</strong>.
               </li>
             </ul>
 

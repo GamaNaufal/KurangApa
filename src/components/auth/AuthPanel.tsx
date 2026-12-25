@@ -16,7 +16,7 @@ export function AuthPanel({
   user,
   authEnabled,
   syncMessage,
-  redirectNext = "/history",
+  redirectNext = "/learn",
   onSignOut,
 }: AuthPanelProps) {
   const [email, setEmail] = useState("");
@@ -27,7 +27,7 @@ export function AuthPanel({
   if (!authEnabled) {
     return (
       <p className="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--color-ink-muted)]">
-        Data riwayat dan progres belajarmu{" "}
+        Program dan progres belajarmu{" "}
         <strong className="font-semibold text-[var(--color-ink)]">
           tersimpan di browser perangkat ini
         </strong>{" "}
@@ -86,7 +86,7 @@ export function AuthPanel({
               Tersambung ke akun Supabase
             </p>
             <p className="text-xs text-[var(--color-ink-muted)]">
-              {user.email} · riwayat & progres belajar tersinkron lintas perangkat.
+              {user.email} · program dan progres belajar tersinkron lintas perangkat.
             </p>
           </div>
           <button
@@ -114,8 +114,8 @@ export function AuthPanel({
           Mode Tamu (opsional: masuk tanpa password)
         </p>
         <p className="text-xs leading-relaxed text-[var(--color-ink-muted)]">
-          Saat ini riwayat tersimpan di browser perangkat ini. Masukkan email
-          untuk mengirim tautan masuk (Magic Link) supaya riwayat dan progres
+          Saat ini program belajarmu tersimpan di browser perangkat ini.
+          Masukkan email untuk mengirim tautan masuk (Magic Link) supaya progres
           belajarmu tersinkron di Supabase.
         </p>
       </div>

@@ -44,10 +44,10 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/history"
+                  href="/learn"
                   className="inline-flex min-h-[40px] items-center text-[var(--color-ink-secondary)] hover:text-[var(--color-ink)] hover:underline underline-offset-4"
                 >
-                  Riwayat Analisis & Progres
+                  Program Belajar
                 </Link>
               </li>
             </ul>

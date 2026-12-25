@@ -685,6 +685,360 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
       },
     ],
   },
+  postgresql: {
+    skillId: "postgresql",
+    skillName: "PostgreSQL",
+    questions: [
+      {
+        id: "pg-1",
+        prompt:
+          "Tipe data PostgreSQL mana yang paling efisien untuk menyimpan dan mengindeks dokumen JSON yang sering di-query?",
+        options: ["TEXT", "JSON", "JSONB", "BYTEA"],
+        correctIndex: 2,
+        explanation:
+          "JSONB menyimpan data dalam format biner terurai sehingga mendukung indeks GIN dan query key/value jauh lebih cepat daripada JSON biasa.",
+      },
+      {
+        id: "pg-2",
+        prompt:
+          "Perintah mana yang menampilkan rencana eksekusi beserta waktu nyata query untuk mencari bottleneck?",
+        options: ["DESCRIBE TABLE", "EXPLAIN ANALYZE", "SHOW PLAN", "VACUUM FULL"],
+        correctIndex: 1,
+        explanation:
+          "EXPLAIN ANALYZE benar-benar menjalankan query dan menampilkan waktu eksekusi aktual serta penggunaan indeks.",
+      },
+      {
+        id: "pg-3",
+        prompt:
+          "Apa kegunaan constraint UNIQUE pada kombinasi kolom (user_id, skill_id)?",
+        options: [
+          "Mempercepat pengurutan abjad",
+          "Mencegah duplikasi baris dengan pasangan user dan skill yang sama",
+          "Mengenkripsi isi kolom otomatis",
+          "Menghapus baris lama setiap hari",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Composite UNIQUE constraint menjaga integritas data agar satu pengguna tidak memiliki dua entri ganda untuk skill yang sama.",
+      },
+    ],
+  },
+  nodejs: {
+    skillId: "nodejs",
+    skillName: "Node.js",
+    questions: [
+      {
+        id: "node-1",
+        prompt:
+          "Mengapa operasi berat CPU sinkron (misalnya loop jutaan iterasi) berbahaya di main thread Node.js?",
+        options: [
+          "Karena Node.js tidak mendukung angka besar",
+          "Karena memblokir Event Loop sehingga semua request lain ikut tertahan",
+          "Karena otomatis menghapus node_modules",
+          "Karena hanya bisa berjalan di browser",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Node.js berjalan di single-threaded Event Loop; tugas CPU sinkron yang lama akan menunda penanganan request I/O lainnya.",
+      },
+      {
+        id: "node-2",
+        prompt:
+          "Di mana variabel rahasia seperti API key atau string koneksi database sebaiknya disimpan di aplikasi Node.js?",
+        options: [
+          "Ditulis langsung di kode lalu di-commit ke Git",
+          "Di environment variables (.env lokal yang masuk .gitignore)",
+          "Di folder public agar mudah diakses",
+          "Di dalam package.json",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Menyimpan kredensial di environment variables yang di-gitignore mencegah kebocoran rahasia ke repositori kode.",
+      },
+      {
+        id: "node-3",
+        prompt:
+          "Fungsi mana yang menjalankan beberapa Promise secara paralel dan menunggu semuanya selesai?",
+        options: [
+          "Promise.resolve()",
+          "Promise.all()",
+          "setTimeout()",
+          "JSON.parse()",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Promise.all() mengeksekusi operasi asinkron independen secara bersamaan dan mengembalikan hasil array saat semuanya selesai.",
+      },
+    ],
+  },
+  pandas: {
+    skillId: "pandas",
+    skillName: "Pandas",
+    questions: [
+      {
+        id: "pd-1",
+        prompt:
+          "Method Pandas mana yang paling umum dipakai untuk menghapus baris yang memiliki nilai kosong (NaN) pada kolom tertentu?",
+        options: ["df.dropna(subset=[...])", "df.sort_values()", "df.head()", "df.describe()"],
+        correctIndex: 0,
+        explanation:
+          "dropna(subset=[...]) membuang baris yang bernilai NaN hanya pada kolom target tanpa menghapus baris yang kolom lainya kosong.",
+      },
+      {
+        id: "pd-2",
+        prompt:
+          "Apa perbedaan utama antara df.loc dan df.iloc?",
+        options: [
+          "loc memilih berdasarkan label indeks/nama kolom, sedangkan iloc berdasarkan posisi integer",
+          "loc hanya untuk angka, iloc hanya untuk teks",
+          "iloc mengubah file CSV asli secara permanen",
+          "Keduanya identik tanpa perbedaan",
+        ],
+        correctIndex: 0,
+        explanation:
+          "loc berbasis label (label-based indexing), sementara iloc berbasis posisi urutan angka 0, 1, 2 (integer-position indexing).",
+      },
+      {
+        id: "pd-3",
+        prompt:
+          "Kombinasi method mana yang dipakai untuk menghitung total penjualan per kategori produk?",
+        options: [
+          "df.groupby('kategori')['penjualan'].sum()",
+          "df.merge('kategori')",
+          "df.rename('penjualan')",
+          "df.isna().head()",
+        ],
+        correctIndex: 0,
+        explanation:
+          "groupby() mengelompokkan baris berdasarkan nilai kategori lalu sum() menjumlahkan kolom penjualan tiap kelompok.",
+      },
+    ],
+  },
+  "data-cleaning": {
+    skillId: "data-cleaning",
+    skillName: "Data Cleaning",
+    questions: [
+      {
+        id: "dc-1",
+        prompt:
+          "Mengapa deduplikasi data lowongan kerja penting sebelum menghitung persentase permintaan skill?",
+        options: [
+          "Agar ukuran font grafik lebih besar",
+          "Agar satu lowongan yang diposting berulang tidak menggelembungkan persentase skill tertentu",
+          "Agar semua angka menjadi bulat 100%",
+          "Karena database menolak teks huruf besar",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Data duplikat membuat frekuensi skill dan proporsi pasar bias terhadap iklan yang di-repost berulang kali.",
+      },
+      {
+        id: "dc-2",
+        prompt:
+          "Jika kolom tanggal berisi campuran format '2026-01-05' dan '05/01/2026', langkah pembersihan apa yang tepat?",
+        options: [
+          "Biarkan saja sebagai teks acak",
+          "Standarkan seluruh nilai ke satu format tanggal konsisten (misalnya ISO YYYY-MM-DD)",
+          "Hapus seluruh kolom tanggal",
+          "Ubah semua tanggal menjadi hari ini",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Standardisasi ke format ISO memastikan pengurutan waktu dan agregasi bulanan berjalan akurat.",
+      },
+      {
+        id: "dc-3",
+        prompt:
+          "Saat menemukan outlier ekstrem pada data gaji (misalnya salah ketik tambah 3 nol), langkah pertama yang benar adalah?",
+        options: [
+          "Langsung menggantinya dengan angka 0",
+          "Memverifikasi apakah itu error input atau nilai nyata sebelum memutuskan koreksi/pengecualian",
+          "Menghapus seluruh dataset",
+          "Menggandakan baris tersebut",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Investigasi sumber outlier mencegah kita membuang data valid sekaligus melindungi rata-rata dari kesalahan ketik.",
+      },
+    ],
+  },
+  "data-visualization": {
+    skillId: "data-visualization",
+    skillName: "Visualisasi Data",
+    questions: [
+      {
+        id: "dv-1",
+        prompt:
+          "Jenis grafik mana yang paling efektif untuk membandingkan peringkat 10 skill paling dicari dengan label panjang?",
+        options: [
+          "Horizontal bar chart",
+          "Pie chart 10 irisan",
+          "Radar chart",
+          "Scatter plot acak",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Horizontal bar chart mudah dibaca dari atas ke bawah, menjaga label teks tetap lurus, dan memudahkan perbandingan panjang batang.",
+      },
+      {
+        id: "dv-2",
+        prompt:
+          "Apa risiko memotong sumbu Y bar chart mulai dari 80% (bukan 0%)?",
+        options: [
+          "Grafik tidak bisa dicetak",
+          "Selisih kecil tampak jauh lebih ekstrem secara visual sehingga menyesatkan pembaca",
+          "Warna grafik menjadi abu-abu",
+          "Angka persentase berubah menjadi negatif",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Bar chart mengandalkan perbandingan panjang batang dari nol; memotong baseline 0 mendistorsi proporsi sebenarnya.",
+      },
+      {
+        id: "dv-3",
+        prompt:
+          "Kapan line chart lebih tepat daripada bar chart?",
+        options: [
+          "Saat membandingkan nama kota tanpa urutan waktu",
+          "Saat menunjukkan perubahan tren metrik dari waktu ke waktu secara berkesinambungan",
+          "Saat hanya memiliki 2 kategori statis",
+          "Saat menampilkan daftar tautan teks",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Garis menyambung secara alami menonjolkan arah naik-turun tren sepanjang rentang waktu.",
+      },
+    ],
+  },
+  tailwind: {
+    skillId: "tailwind",
+    skillName: "Tailwind CSS",
+    questions: [
+      {
+        id: "tw-1",
+        prompt:
+          "Pada pendekatan mobile-first Tailwind CSS, apa arti class 'grid-cols-1 lg:grid-cols-3'?",
+        options: [
+          "3 kolom di HP dan 1 kolom di desktop",
+          "1 kolom secara default (termasuk HP), lalu berubah menjadi 3 kolom mulai breakpoint lg ke atas",
+          "Selalu 4 kolom di semua layar",
+          "Menyembunyikan grid di layar besar",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Utility tanpa prefix berlaku untuk semua ukuran layar mulai mobile, sementara prefix lg: aktif pada lebar layar besar ke atas.",
+      },
+      {
+        id: "tw-2",
+        prompt:
+          "Utility mana yang paling tepat untuk memberi jarak merata antar elemen di dalam flex/grid container tanpa margin manual tiap anak?",
+        options: ["gap-4", "z-40", "opacity-50", "truncate"],
+        correctIndex: 0,
+        explanation:
+          "gap-* mengatur jarak antar item flex/grid secara konsisten tanpa meninggalkan margin berlebih di tepi container.",
+      },
+      {
+        id: "tw-3",
+        prompt:
+          "State variant mana yang menampilkan garis fokus hanya saat pengguna bernavigasi memakai keyboard (bukan klik mouse biasa)?",
+        options: ["hover:", "focus-visible:", "active:", "first:"],
+        correctIndex: 1,
+        explanation:
+          "focus-visible: menjaga aksesibilitas keyboard tetap jelas tanpa memunculkan ring fokus mengganggu saat klik mouse.",
+      },
+    ],
+  },
+  wireframing: {
+    skillId: "wireframing",
+    skillName: "Wireframing",
+    questions: [
+      {
+        id: "wf-1",
+        prompt:
+          "Apa tujuan utama membuat low-fidelity wireframe sebelum mendesain warna dan tipografi detail?",
+        options: [
+          "Memilih kombinasi gradien paling mencolok",
+          "Memvalidasi alur pengguna, struktur informasi, dan tata letak dengan cepat dan murah",
+          "Menulis kode backend API",
+          "Menggantikan pengujian usability",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Low-fidelity wireframe memungkinkan iterasi struktur dan alur layar secara cepat sebelum menghabiskan waktu di detail visual.",
+      },
+      {
+        id: "wf-2",
+        prompt:
+          "Mengapa wireframe sebaiknya memakai teks contoh realistis daripada 'Lorem ipsum' untuk label tombol dan heading utama?",
+        options: [
+          "Agar panjang teks dan kejelasan alur navigasi bisa diuji sejak awal",
+          "Karena Figma menolak teks Latin",
+          "Agar file desain berukuran lebih kecil",
+          "Karena tidak boleh ada teks sama sekali di wireframe",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Copy realistis langsung mengungkap label yang membingungkan atau teks yang terlalu panjang untuk tata letak layar.",
+      },
+      {
+        id: "wf-3",
+        prompt:
+          "Apa yang perlu dipetakan selain kondisi normal (happy path) pada wireframe alur aplikasi?",
+        options: [
+          "Hanya halaman login saja",
+          "Empty state, loading state, dan error state saat data kosong atau gagal dimuat",
+          "Kode warna hex tiap ikon",
+          "Nama server database",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Memetakan kondisi kosong, memuat, dan error mencegah kebuntuan UX saat aplikasi dipakai pada skenario nyata.",
+      },
+    ],
+  },
+  "api-testing": {
+    skillId: "api-testing",
+    skillName: "API Testing",
+    questions: [
+      {
+        id: "api-test-1",
+        prompt:
+          "Saat menguji endpoint yang mewajibkan login tanpa menyertakan token autentikasi, status HTTP mana yang seharusnya dikembalikan?",
+        options: ["200 OK", "401 Unauthorized", "204 No Content", "301 Moved Permanently"],
+        correctIndex: 1,
+        explanation:
+          "401 Unauthorized menandakan request ditolak karena kredensial autentikasi tidak ada atau tidak valid.",
+      },
+      {
+        id: "api-test-2",
+        prompt:
+          "Selain memeriksa status code 200, hal apa lagi yang wajib diverifikasi pada respons API?",
+        options: [
+          "Warna latar Postman",
+          "Struktur skema JSON, tipe data field, dan nilai bisnis yang diharapkan",
+          "Kecepatan ketik tester",
+          "Jumlah tab browser yang terbuka",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Endpoint bisa mengembalikan 200 dengan payload rusak atau field hilang; verifikasi kontrak respons memastikan integrasi tetap aman.",
+      },
+      {
+        id: "api-test-3",
+        prompt:
+          "Apa yang dimaksud dengan negative test case pada API testing?",
+        options: [
+          "Menguji dengan input tidak valid, field wajib kosong, atau ukuran file melebihi batas untuk memastikan server menolak dengan aman",
+          "Menguji endpoint pada malam hari",
+          "Menghapus seluruh unit test",
+          "Hanya mengirim angka negatif pada semua parameter",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Negative testing memastikan API menangani input salah dengan kode 4xx yang jelas, bukan crash 500 atau menyimpan data korup.",
+      },
+    ],
+  },
 };
 
 export function getQuizForSkill(skillId: string): SkillQuiz | null {

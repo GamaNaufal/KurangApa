@@ -77,9 +77,6 @@ export default async function AnalyzerPage({
     initialRole,
     initialLevel
   );
-  const initialResources = await repo.getLearningResources(
-    initialBenchmark.skills.map((s) => s.skillId)
-  );
 
   return (
     <div className="w-full overflow-x-clip">
@@ -87,22 +84,7 @@ export default async function AnalyzerPage({
         imageSrc="/images/banner-analyzer.jpg"
         imagePosition="center 68%"
         title="CV & Skill-Gap Analyzer"
-        description="Masukkan daftar skill atau unggah CV untuk menghitung kecocokan terhadap lowongan kerja dan menyusun urutan prioritas belajar."
-        badge={
-          <>
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 rounded-full bg-[var(--color-status-done)]"
-            />
-            <span>Tanpa login</span>
-            <span aria-hidden="true" className="text-[var(--color-zinc-300)]">
-              ·
-            </span>
-            <span className="text-[var(--color-ink-muted)]">
-              CV tidak disimpan
-            </span>
-          </>
-        }
+        description="Unggah CV atau masukkan daftar skill untuk melihat kekuranganmu dan memilih skill yang ingin dipelajari."
       />
 
       <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -113,7 +95,6 @@ export default async function AnalyzerPage({
           initialRole={initialRole}
           initialLevel={initialLevel}
           initialBenchmark={initialBenchmark}
-          initialResources={initialResources}
           initialUserSkills={initialUserSkills}
           initialInputSource={initialInputSource}
           historicalBanner={historicalBanner}

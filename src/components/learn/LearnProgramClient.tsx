@@ -13,13 +13,13 @@ import {
 import { getQuizForSkill } from "@/data/skill-quizzes";
 import {
   EXPERIENCE_LEVEL_LABEL,
-  LEARNING_STATUS_LABEL,
   PRIORITY_STAGE_META,
-  SKILL_CATEGORY_LABEL,
 } from "@/lib/constants";
 import {
   buildAnalyzerRecheckHref,
+  loadCompletedMaterials,
   resolveAnalysisPlanSkills,
+  saveCompletedMaterial,
 } from "@/lib/learning-plan";
 import {
   loadSkillVerifications,
@@ -40,22 +40,22 @@ interface LearnProgramClientProps {
   roles: RoleSummary[];
   skills: SkillDefinition[];
   resourcesBySkill: Record<string, LearningResource[]>;
-  activeVersionTag: string;
 }
 
 const STAGE_ORDER: PriorityStage[] = [1, 2, 3];
-const STATUS_ORDER: LearningStatus[] = ["todo", "in_progress", "done"];
 
 export function LearnProgramClient({
   analysisId,
   roles,
   skills,
   resourcesBySkill,
-  activeVersionTag,
 }: LearnProgramClientProps) {
   const { loading: authLoading, user, progressRepo } = useSupabaseAuth();
   const [analysis, setAnalysis] = useState<SavedAnalysis | null>(null);
   const [progress, setProgress] = useState<Record<string, LearningStatus>>({});
+  const [materialsRead, setMaterialsRead] = useState<Record<string, boolean>>(
+    {}
+  );
   const [verifications, setVerifications] = useState<
     Record<string, SkillVerificationRecord>
   >({});
@@ -95,6 +95,7 @@ export function LearnProgramClient({
         setAnalysis(found);
         setProgress(savedProgress);
         setVerifications(savedVerifications);
+        setMaterialsRead(loadCompletedMaterials());
         setLoaded(true);
       })
       .catch(() => {
@@ -107,16 +108,29 @@ export function LearnProgramClient({
     };
   }, [analysisId, authLoading, progressRepo, reloadTick, user?.id]);
 
-  async function handleStatusChange(skillId: string, status: LearningStatus) {
-    setProgress((prev) => ({ ...prev, [skillId]: status }));
-    await progressRepo.setSkillProgress(skillId, status);
+  function handleMarkMaterial(skillId: string, completed: boolean) {
+    const next = saveCompletedMaterial(skillId, completed);
+    setMaterialsRead(next);
+    if (completed && (progress[skillId] ?? "todo") === "todo") {
+      setProgress((prev) => ({ ...prev, [skillId]: "in_progress" }));
+      void progressRepo.setSkillProgress(skillId, "in_progress");
+    }
+  }
+
+  async function handleCompleteQuizlessModule(skillId: string) {
+    handleMarkMaterial(skillId, true);
+    setProgress((prev) => ({ ...prev, [skillId]: "done" }));
+    await progressRepo.setSkillProgress(skillId, "done");
   }
 
   async function handleQuizFinished(record: SkillVerificationRecord) {
     const saved = await saveSkillVerification(record, user?.id);
     setVerifications((prev) => ({ ...prev, [record.skillId]: saved }));
     if (record.passed) {
-      await handleStatusChange(record.skillId, "done");
+      const nextMaterials = saveCompletedMaterial(record.skillId, true);
+      setMaterialsRead(nextMaterials);
+      setProgress((prev) => ({ ...prev, [record.skillId]: "done" }));
+      await progressRepo.setSkillProgress(record.skillId, "done");
     }
   }
 
@@ -163,14 +177,14 @@ export function LearnProgramClient({
     return (
       <EmptyState
         title="Program belajar tidak ditemukan"
-        description="Rencana belajar ini mungkin sudah dihapus atau tersimpan di akun lain. Kembali ke Riwayat untuk memilih program yang tersedia."
+        description="Program belajar ini mungkin sudah dihapus atau tersimpan di akun lain."
         action={
           <div className="flex flex-wrap justify-center gap-2.5">
-            <Link href="/history" className="btn-primary">
-              Kembali ke Riwayat
+            <Link href="/learn" className="btn-primary">
+              Semua Program Belajar
             </Link>
             <Link href="/analyzer" className="btn-secondary">
-              Buka Analyzer
+              Cek Skill & CV
             </Link>
           </div>
         }
@@ -179,13 +193,19 @@ export function LearnProgramClient({
   }
 
   const roleName = roleNameMap.get(analysis.roleSlug) ?? analysis.roleSlug;
+  const isModuleCompleted = (skillId: string): boolean => {
+    const hasQuiz = Boolean(getQuizForSkill(skillId));
+    if (hasQuiz) {
+      return Boolean(verifications[skillId]?.passed) || progress[skillId] === "done";
+    }
+    return progress[skillId] === "done";
+  };
+
   const completedSkillIds = planSkills
-    .filter((item) => progress[item.skillId] === "done")
+    .filter((item) => isModuleCompleted(item.skillId))
     .map((item) => item.skillId);
   const doneCount = completedSkillIds.length;
-  const inProgressCount = planSkills.filter(
-    (item) => progress[item.skillId] === "in_progress"
-  ).length;
+  const remainingCount = Math.max(0, planSkills.length - doneCount);
   const verifiedCount = planSkills.filter(
     (item) => verifications[item.skillId]?.passed
   ).length;
@@ -194,34 +214,18 @@ export function LearnProgramClient({
       ? Math.round((doneCount / planSkills.length) * 100)
       : 0;
   const isComplete = planSkills.length > 0 && doneCount === planSkills.length;
-  const remainingCount = Math.max(0, planSkills.length - doneCount);
-  const isOutdated = analysis.snapshotVersionTag !== activeVersionTag;
   const recheckHref = buildAnalyzerRecheckHref(analysis, completedSkillIds);
-
-  const moduleIndexBySkill = new Map(
-    planSkills.map((item, idx) => [item.skillId, idx + 1])
-  );
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div>
         <Link
-          href="/history"
+          href="/learn"
           className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-4 text-xs font-medium text-[var(--color-ink-secondary)] transition-colors hover:border-[var(--color-border-strong)] hover:text-[var(--color-ink)] sm:text-sm"
         >
           <span aria-hidden="true">←</span>
-          <span>Kembali ke Riwayat</span>
+          <span>Semua Program Belajar</span>
         </Link>
-
-        <span className="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3.5 text-xs font-medium text-[var(--color-ink-secondary)]">
-          <span className="font-semibold text-[var(--color-ink)]">
-            {roleName}
-          </span>
-          <span aria-hidden="true" className="text-[var(--color-zinc-300)]">
-            ·
-          </span>
-          <span>{EXPERIENCE_LEVEL_LABEL[analysis.experienceLevel]}</span>
-        </span>
       </div>
 
       {/* Program Overview Card */}
@@ -231,21 +235,12 @@ export function LearnProgramClient({
           className="surface-card-elevated p-5 sm:p-7 space-y-5"
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--color-ink)] sm:text-2xl">
                 Program Belajar {roleName}
               </h2>
-              <p className="text-xs text-[var(--color-ink-muted)] sm:text-sm">
-                {EXPERIENCE_LEVEL_LABEL[analysis.experienceLevel]} · Dimulai{" "}
-                {new Intl.DateTimeFormat("id-ID", {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                }).format(new Date(analysis.createdAt))}{" "}
-                · Skor awal{" "}
-                <span className="font-mono font-semibold text-[var(--color-ink)] tabular-nums">
-                  {analysis.matchScore}%
-                </span>
+              <p className="text-sm text-[var(--color-ink-muted)]">
+                {EXPERIENCE_LEVEL_LABEL[analysis.experienceLevel]}
               </p>
             </div>
 
@@ -260,7 +255,7 @@ export function LearnProgramClient({
                 <span className="font-mono font-semibold text-[var(--color-ink)] tabular-nums">
                   {doneCount}/{planSkills.length}
                 </span>{" "}
-                skill selesai
+                modul selesai
               </p>
             </div>
           </div>
@@ -290,26 +285,18 @@ export function LearnProgramClient({
                 {doneCount}
               </p>
               <p className="mt-1 text-xs font-medium text-[var(--color-ink-secondary)]">
-                Dikuasai
+                Selesai
               </p>
             </div>
             <div className="rounded-[16px] border border-[#f2d7a4] bg-[var(--color-status-progress-bg)] p-3.5 sm:p-4">
               <p className="font-mono text-2xl font-semibold text-[var(--color-status-progress-ink)] tabular-nums">
-                {inProgressCount}
+                {remainingCount}
               </p>
               <p className="mt-1 text-xs font-medium text-[var(--color-status-progress-ink)]">
-                Dipelajari
+                Tersisa
               </p>
             </div>
           </div>
-
-          {isOutdated && (
-            <p className="text-xs text-[var(--color-status-progress-ink)]">
-              Data lowongan sudah diperbarui sejak rencana ini dibuat. Kamu bisa
-              cek ulang kecocokan dengan data terbaru setelah menyelesaikan
-              materi.
-            </p>
-          )}
         </section>
       </RevealOnScroll>
 
@@ -317,14 +304,13 @@ export function LearnProgramClient({
       {planSkills.length === 0 ? (
         <section className="surface-card-elevated p-6 sm:p-8 space-y-4">
           <h3 className="text-lg font-semibold text-[var(--color-ink)]">
-            Daftar modul belum tersedia untuk riwayat lama ini
+            Belum ada modul di program ini
           </h3>
           <p className="text-sm text-[var(--color-ink-secondary)] leading-relaxed">
-            Riwayat ini disimpan sebelum fitur daftar modul belajar tersedia.
-            Buka di Analyzer untuk memilih skill yang ingin kamu pelajari.
+            Buka Cek Skill & CV untuk memilih skill yang ingin kamu pelajari.
           </p>
           <Link href={recheckHref} className="btn-primary">
-            Susun Program di Analyzer
+            Pilih Skill di Analyzer
           </Link>
         </section>
       ) : (
@@ -332,11 +318,11 @@ export function LearnProgramClient({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="space-y-1">
               <h3 className="text-lg font-semibold text-[var(--color-ink)] sm:text-xl">
-                Modul Belajar ({planSkills.length} skill)
+                Materi & Kuis
               </h3>
               <p className="text-xs text-[var(--color-ink-muted)] sm:text-sm">
-                Buka referensi gratis di tiap modul, tandai progresmu, lalu
-                kerjakan kuis singkat untuk mendapat lencana Terverifikasi.
+                Pelajari materi di setiap modul, lalu selesaikan kuisnya untuk
+                menuntaskan modul tersebut.
               </p>
             </div>
 
@@ -385,185 +371,185 @@ export function LearnProgramClient({
 
             return (
               <div key={stage} className="space-y-3">
-                <div className="flex flex-col gap-1 border-b border-[var(--color-border)] pb-3 sm:flex-row sm:items-baseline sm:justify-between">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <h4 className="text-base font-semibold text-[var(--color-ink)]">
-                      {meta.label}
-                    </h4>
-                    <span
-                      className={`inline-flex rounded-[10px] border px-2.5 py-0.5 text-xs font-medium ${meta.badgeClass}`}
-                    >
-                      {stageItems.length} modul
-                    </span>
-                  </div>
-                  <p className="text-xs text-[var(--color-ink-muted)] max-w-md">
-                    {meta.description}
-                  </p>
+                <div className="border-b border-[var(--color-border)] pb-2.5">
+                  <h4 className="text-base font-semibold text-[var(--color-ink)]">
+                    {meta.label}
+                  </h4>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {stageItems.map((planItem) => {
                     const skillDef = skillById.get(planItem.skillId);
                     const skillName = skillDef?.name ?? planItem.skillName;
-                    const status = progress[planItem.skillId] ?? "todo";
                     const resources = resourcesBySkill[planItem.skillId] ?? [];
                     const quiz = getQuizForSkill(planItem.skillId);
                     const verification = verifications[planItem.skillId];
-                    const moduleNumber =
-                      moduleIndexBySkill.get(planItem.skillId) ?? 1;
+                    const moduleDone = isModuleCompleted(planItem.skillId);
+                    const materialDone =
+                      Boolean(materialsRead[planItem.skillId]) || moduleDone;
 
                     return (
                       <article
                         key={planItem.skillId}
                         className={`surface-card p-5 space-y-4 transition-colors ${
-                          status === "done"
-                            ? "bg-[var(--color-surface-subtle)]"
-                            : ""
+                          moduleDone ? "bg-[var(--color-surface-subtle)]" : ""
                         }`}
                       >
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                          <div className="space-y-1.5">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-mono text-[11px] font-semibold text-[var(--color-ink-muted)]">
-                                MODUL {moduleNumber}
-                              </span>
-                              <h5 className="text-base font-semibold text-[var(--color-ink)]">
-                                {skillName}
-                              </h5>
-                              {skillDef && (
-                                <span className="rounded-[8px] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-ink-muted)]">
-                                  {SKILL_CATEGORY_LABEL[skillDef.category]}
-                                </span>
-                              )}
-                              {verification?.passed && (
-                                <span className="inline-flex items-center gap-1 rounded-[8px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-status-done-ink)]">
-                                  <svg
-                                    viewBox="0 0 12 12"
-                                    width="10"
-                                    height="10"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    aria-hidden="true"
-                                  >
-                                    <polyline points="2.5 6.2 5 8.7 9.5 3.5" />
-                                  </svg>
-                                  Terverifikasi {verification.bestScore}%
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
-                          <div
-                            className="grid grid-cols-3 gap-1.5 sm:inline-flex sm:flex-wrap sm:shrink-0"
-                            role="group"
-                            aria-label={`Status belajar ${skillName}`}
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h5 className="text-base font-semibold text-[var(--color-ink)]">
+                            {skillName}
+                          </h5>
+                          <span
+                            className={`text-xs font-semibold ${
+                              moduleDone
+                                ? "text-[var(--color-status-done-ink)]"
+                                : materialDone
+                                  ? "text-[var(--color-status-progress-ink)]"
+                                  : "text-[var(--color-ink-muted)]"
+                            }`}
                           >
-                            {STATUS_ORDER.map((s) => {
-                              const active = status === s;
-                              const activeClass =
-                                s === "done"
-                                  ? "border-[var(--color-status-done)] bg-[var(--color-status-done-bg)] text-[var(--color-status-done-ink)]"
-                                  : s === "in_progress"
-                                    ? "border-[var(--color-status-progress)] bg-[var(--color-status-progress-bg)] text-[var(--color-status-progress-ink)]"
-                                    : "border-[var(--color-ink)] bg-[var(--color-ink)] text-white";
-
-                              return (
-                                <button
-                                  key={s}
-                                  type="button"
-                                  aria-pressed={active}
-                                  onClick={() =>
-                                    void handleStatusChange(planItem.skillId, s)
-                                  }
-                                  className={`min-h-[40px] rounded-[12px] border px-2 text-center text-[11px] font-medium leading-tight transition-colors sm:px-2.5 sm:text-xs ${
-                                    active
-                                      ? activeClass
-                                      : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink-muted)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-ink)]"
-                                  }`}
-                                >
-                                  {LEARNING_STATUS_LABEL[s]}
-                                </button>
-                              );
-                            })}
-                          </div>
+                            {verification?.passed
+                              ? `Terverifikasi ${verification.bestScore}%`
+                              : moduleDone
+                                ? "Selesai"
+                                : materialDone
+                                  ? "Materi selesai · lanjut kuis"
+                                  : "Belum selesai"}
+                          </span>
                         </div>
 
-                        {resources.length > 0 ? (
-                          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                            {resources.map((res) => (
-                              <li key={res.id}>
-                                <a
-                                  href={res.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex min-h-[56px] flex-col justify-between gap-1 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-3.5 transition-colors hover:border-[var(--color-ink)] hover:bg-[var(--color-surface)]"
-                                >
-                                  <div className="flex items-start justify-between gap-2">
-                                    <span className="text-sm font-medium text-[var(--color-ink)]">
-                                      {res.title}
-                                    </span>
-                                    <span
-                                      aria-hidden="true"
-                                      className="shrink-0 text-xs text-[var(--color-ink-muted)]"
-                                    >
-                                      ↗
-                                    </span>
-                                    <span className="sr-only">
-                                      (buka di tab baru)
-                                    </span>
-                                  </div>
-                                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-[var(--color-ink-muted)]">
-                                    <span>{res.provider}</span>
-                                    <span aria-hidden="true">·</span>
-                                    <span className="font-mono tabular-nums">
-                                      ~{res.estimatedHours} jam
-                                    </span>
-                                    <span aria-hidden="true">·</span>
-                                    <span>Gratis</span>
-                                    <span aria-hidden="true">·</span>
-                                    <span>
-                                      {res.language === "id" ? "ID" : "EN"}
-                                    </span>
-                                  </div>
-                                </a>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3.5 py-2.5 text-xs text-[var(--color-ink-muted)]">
-                            Belum ada tautan kursus terkurasi untuk modul ini.
-                            Kamu tetap bisa belajar mandiri lalu menandai status
-                            di atas.
-                          </p>
-                        )}
-
-                        {quiz && (
-                          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-3.5">
-                            <p className="text-xs text-[var(--color-ink-muted)]">
-                              {verification?.passed
-                                ? "Lulus uji pemahaman singkat. Kamu bisa mengulang kuis kapan saja."
-                                : "Sudah selesai mempelajari materinya? Buktikan pemahamanmu lewat kuis singkat 3 soal."}
+                        {/* Step 1: Learning Materials */}
+                        <div className="space-y-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-xs font-semibold text-[var(--color-ink-secondary)]">
+                              1. Pelajari Materi
                             </p>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setActiveQuizSkillId(planItem.skillId)
-                              }
-                              className={
-                                verification?.passed
-                                  ? "btn-secondary min-h-[38px] px-3.5 text-xs"
-                                  : "btn-accent min-h-[38px] px-3.5 text-xs"
-                              }
-                            >
-                              {verification?.passed
-                                ? "Ulangi Kuis"
-                                : `Uji Skill ${skillName} (3 soal)`}
-                            </button>
+                            <label className="inline-flex items-center gap-2 text-xs font-medium text-[var(--color-ink)] cursor-pointer select-none">
+                              <input
+                                type="checkbox"
+                                checked={materialDone}
+                                disabled={moduleDone}
+                                onChange={(e) =>
+                                  handleMarkMaterial(
+                                    planItem.skillId,
+                                    e.target.checked
+                                  )
+                                }
+                                aria-label={`Tandai materi ${skillName} selesai`}
+                                className="h-4 w-4 accent-[#116d4b]"
+                              />
+                              <span>
+                                {materialDone
+                                  ? "Materi sudah dipelajari"
+                                  : "Tandai materi selesai"}
+                              </span>
+                            </label>
                           </div>
-                        )}
+
+                          {resources.length > 0 ? (
+                            <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                              {resources.map((res) => (
+                                <li key={res.id}>
+                                  <a
+                                    href={res.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    onClick={() =>
+                                      handleMarkMaterial(planItem.skillId, true)
+                                    }
+                                    className="flex min-h-[56px] flex-col justify-between gap-1 rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-3.5 transition-colors hover:border-[var(--color-ink)] hover:bg-[var(--color-surface)]"
+                                  >
+                                    <div className="flex items-start justify-between gap-2">
+                                      <span className="text-sm font-medium text-[var(--color-ink)]">
+                                        {res.title}
+                                      </span>
+                                      <span
+                                        aria-hidden="true"
+                                        className="shrink-0 text-xs text-[var(--color-ink-muted)]"
+                                      >
+                                        ↗
+                                      </span>
+                                      <span className="sr-only">
+                                        (buka di tab baru)
+                                      </span>
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-x-2 text-[11px] text-[var(--color-ink-muted)]">
+                                      <span>{res.provider}</span>
+                                      <span aria-hidden="true">·</span>
+                                      <span className="font-mono tabular-nums">
+                                        ~{res.estimatedHours} jam
+                                      </span>
+                                      <span aria-hidden="true">·</span>
+                                      <span>
+                                        {res.language === "id" ? "ID" : "EN"}
+                                      </span>
+                                    </div>
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="rounded-[12px] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3.5 py-2.5 text-xs text-[var(--color-ink-muted)]">
+                              Pelajari materi mandiri untuk {skillName}, lalu
+                              centang &ldquo;Tandai materi selesai&rdquo;.
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Step 2: Quiz or Module Completion */}
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-3.5">
+                          {quiz ? (
+                            <>
+                              <p className="text-xs text-[var(--color-ink-muted)]">
+                                {verification?.passed
+                                  ? "2. Kuis lulus. Kamu bisa mengulang kapan saja."
+                                  : materialDone
+                                    ? "2. Selesaikan kuis 3 soal (minimal 2 benar) untuk menuntaskan modul ini."
+                                    : "2. Selesaikan materi di atas terlebih dulu untuk membuka kuis."}
+                              </p>
+                              <button
+                                type="button"
+                                disabled={!materialDone}
+                                onClick={() =>
+                                  setActiveQuizSkillId(planItem.skillId)
+                                }
+                                className={
+                                  verification?.passed
+                                    ? "btn-secondary min-h-[38px] px-3.5 text-xs"
+                                    : "btn-accent min-h-[38px] px-3.5 text-xs disabled:opacity-45"
+                                }
+                              >
+                                {verification?.passed
+                                  ? "Ulangi Kuis"
+                                  : `Kerjakan Kuis ${skillName}`}
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <p className="text-xs text-[var(--color-ink-muted)]">
+                                {moduleDone
+                                  ? "2. Modul sudah ditandai selesai."
+                                  : materialDone
+                                    ? "2. Modul ini belum memiliki kuis; tekan tombol di kanan untuk menuntaskan modul."
+                                    : "2. Selesaikan materi di atas terlebih dulu untuk menuntaskan modul."}
+                              </p>
+                              <button
+                                type="button"
+                                disabled={!materialDone || moduleDone}
+                                onClick={() =>
+                                  void handleCompleteQuizlessModule(
+                                    planItem.skillId
+                                  )
+                                }
+                                className="btn-secondary min-h-[38px] px-3.5 text-xs"
+                              >
+                                {moduleDone
+                                  ? "Modul Selesai"
+                                  : `Selesaikan Modul ${skillName}`}
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </article>
                     );
                   })}
@@ -595,16 +581,16 @@ export function LearnProgramClient({
                 }`}
               >
                 {isComplete
-                  ? `Seluruh ${planSkills.length} modul pada program ini sudah kamu kuasai. Cek ulang profilmu di Analyzer untuk melihat peningkatan skor kecocokan terbaru.`
-                  : `Tersisa ${remainingCount} modul lagi untuk menuntaskan program belajar ${roleName}. Setelah ada skill baru yang dikuasai, kamu bisa langsung cek ulang skor kecocokanmu di Analyzer.`}
+                  ? `Seluruh ${planSkills.length} modul sudah kamu tuntaskan. Cek ulang profilmu di Analyzer untuk melihat peningkatan skor kecocokan.`
+                  : `Selesaikan ${remainingCount} modul lagi untuk menuntaskan program belajar ${roleName}.`}
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5 pt-1">
               <Link href={recheckHref} className="btn-primary">
                 Cek Ulang Skor di Analyzer
               </Link>
-              <Link href="/history" className="btn-secondary">
-                Kembali ke Riwayat
+              <Link href="/learn" className="btn-secondary">
+                Semua Program Belajar
               </Link>
             </div>
           </div>

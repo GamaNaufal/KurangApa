@@ -26,19 +26,19 @@ const WORKFLOW_INDEX = [
   },
   {
     num: "02",
-    title: "Lihat skor & prioritas belajar",
+    title: "Lihat celah skill & pilih materi",
     detail:
-      "Setelah menekan Lihat Hasil & Rekomendasi, profilmu dibandingkan dengan 20 skill teratas profesi tujuan dan disusun ke 3 tahap belajar (Wajib, Penguat, Tambahan) lengkap dengan tautan gratis.",
+      "Profilmu langsung dibandingkan dengan skill teratas profesi tujuan. Kamu melihat skill apa saja yang masih kurang lalu memilih skill mana yang ingin dipelajari.",
     href: "#mini-simulator",
     cta: "Coba Simulasi",
   },
   {
     num: "03",
-    title: "Uji pemahaman & raih Target Siap Lamar",
+    title: "Jalankan Program Belajar & kuis",
     detail:
-      "Selesaikan kuis singkat 3 soal untuk meraih lencana Terverifikasi, pantau simulasi kenaikan skormu hingga Finish Line Tahap 1, lalu simpan riwayat atau sinkronkan lewat email di halaman Riwayat.",
-    href: "/history",
-    cta: "Lihat Riwayat",
+      "Pelajari materi gratis di setiap modul, selesaikan kuis singkat 3 soal untuk meraih lencana Terverifikasi, dan pantau progres belajarmu hingga siap melamar.",
+    href: "/learn",
+    cta: "Buka Program Belajar",
   },
 ] as const;
 

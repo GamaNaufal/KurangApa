@@ -4,6 +4,54 @@ import type {
   SkillDefinition,
 } from "@/lib/types";
 
+const MATERIALS_READ_KEY = "kurangapa:materials-read:v1";
+
+function canUseStorage(): boolean {
+  return (
+    typeof window !== "undefined" && typeof window.localStorage !== "undefined"
+  );
+}
+
+export function loadCompletedMaterials(): Record<string, boolean> {
+  if (!canUseStorage()) return {};
+  try {
+    const raw = window.localStorage.getItem(MATERIALS_READ_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object") return {};
+    const result: Record<string, boolean> = {};
+    for (const [key, val] of Object.entries(
+      parsed as Record<string, unknown>
+    )) {
+      if (val === true) result[key] = true;
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+export function saveCompletedMaterial(
+  skillId: string,
+  completed: boolean
+): Record<string, boolean> {
+  const current = loadCompletedMaterials();
+  const next = { ...current };
+  if (completed) {
+    next[skillId] = true;
+  } else {
+    delete next[skillId];
+  }
+  if (canUseStorage()) {
+    try {
+      window.localStorage.setItem(MATERIALS_READ_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors silently.
+    }
+  }
+  return next;
+}
+
 export function resolveAnalysisPlanSkills(
   item: SavedAnalysis,
   skillIdByLowerName: Map<string, SkillDefinition>

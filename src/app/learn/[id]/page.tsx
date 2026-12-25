@@ -7,7 +7,7 @@ import { getMarketRepository } from "@/lib/repositories";
 export const metadata: Metadata = {
   title: "Program Belajar",
   description:
-    "Pelajari materi gratis secara bertahap dan uji pemahamanmu sesuai rencana belajar yang diambil.",
+    "Selesaikan materi gratis dan kuis singkat untuk setiap skill di program belajarmu.",
 };
 
 interface LearnProgramPageProps {
@@ -19,8 +19,7 @@ export default async function LearnProgramPage({
 }: LearnProgramPageProps) {
   const { id } = await params;
   const repo = getMarketRepository();
-  const [meta, roles, skills] = await Promise.all([
-    repo.getSnapshotMetadata(),
+  const [roles, skills] = await Promise.all([
     repo.getRoles(),
     repo.getSkills(),
   ]);
@@ -34,16 +33,7 @@ export default async function LearnProgramPage({
         imageSrc="/images/banner-history.jpg"
         imagePosition="center 58%"
         title="Program Belajar"
-        description="Pelajari materi gratis sesuai urutan prioritas, tandai progresmu, dan uji pemahaman lewat kuis singkat."
-        badge={
-          <>
-            <span
-              aria-hidden="true"
-              className="h-2 w-2 rounded-full bg-[var(--color-accent)]"
-            />
-            <span>Belajar terarah per lowongan</span>
-          </>
-        }
+        description="Selesaikan materi dan kuis di setiap modul untuk menguasai skill yang dibutuhkan posisi targetmu."
       />
 
       <div className="mx-auto max-w-[1160px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
@@ -52,7 +42,6 @@ export default async function LearnProgramPage({
           roles={roles}
           skills={skills}
           resourcesBySkill={resourcesBySkill}
-          activeVersionTag={meta.versionTag}
         />
       </div>
     </div>

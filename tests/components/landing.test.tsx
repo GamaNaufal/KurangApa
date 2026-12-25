@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({
 describe("Navbar and Landing page", () => {
   test("exposes all 4 real navigation routes in Navbar with sliding pill", () => {
     render(<Navbar />);
-    const validRoutes = ["/trends", "/analyzer", "/methodology", "/history"];
+    const validRoutes = ["/trends", "/analyzer", "/methodology", "/learn"];
     expect(NAV_ITEMS.map((i) => i.href)).toEqual(validRoutes);
     for (const item of NAV_ITEMS) {
       expect(screen.getAllByRole("link", { name: item.label })[0]).toHaveAttribute(

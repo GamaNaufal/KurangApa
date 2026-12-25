@@ -8,8 +8,6 @@ import type { SkillGapResult } from "@/lib/types";
 interface MatchScoreCardProps {
   result: SkillGapResult;
   roleName: string;
-  projectedScore: number;
-  completedMissingCount: number;
   selectedPlanCount: number;
   saving: boolean;
   saveFeedback: string | null;
@@ -24,8 +22,6 @@ interface MatchScoreCardProps {
 export function MatchScoreCard({
   result,
   roleName,
-  projectedScore,
-  completedMissingCount,
   selectedPlanCount,
   saving,
   saveFeedback,
@@ -33,7 +29,6 @@ export function MatchScoreCard({
   onTakePlan,
   historicalBanner,
 }: MatchScoreCardProps) {
-  const scoreLift = projectedScore - result.matchScore;
   const hasMissingSkills = result.missingSkills.length > 0;
 
   return (
@@ -46,8 +41,7 @@ export function MatchScoreCard({
           role="status"
           className="rounded-[14px] border border-[#cad8ec] bg-[var(--color-series-tfidf-bg)] px-4 py-2.5 text-xs leading-relaxed text-[var(--color-series-tfidf)]"
         >
-          Dihitung ulang dengan data terbaru. Skor saat kamu menyimpan analisis
-          sebelumnya:{" "}
+          Dihitung ulang dengan data terbaru. Skor sebelumnya:{" "}
           <span className="font-mono font-semibold tabular-nums">
             {historicalBanner.savedScore}%
           </span>
@@ -59,7 +53,8 @@ export function MatchScoreCard({
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-xs font-medium text-[var(--color-ink-muted)]">
-              Skor kecocokan untuk {roleName} ({EXPERIENCE_LEVEL_LABEL[result.experienceLevel]})
+              Skor kecocokan untuk {roleName} (
+              {EXPERIENCE_LEVEL_LABEL[result.experienceLevel]})
             </p>
             {result.isLowSample && <LowSampleBadge count={result.cohortTotal} />}
           </div>
@@ -93,50 +88,17 @@ export function MatchScoreCard({
             {saving
               ? "Menyiapkan..."
               : selectedPlanCount > 0
-                ? `Ambil Rencana Belajar (${selectedPlanCount})`
+                ? `Mulai Program Belajar (${selectedPlanCount})`
                 : "Pilih Minimal 1 Skill"}
           </button>
         )}
       </div>
 
-      <div className="space-y-2">
-        <div className="relative h-3.5 w-full overflow-hidden rounded-full bg-[var(--color-surface-recessed)]">
-          {scoreLift > 0 && (
-            <div
-              className="absolute inset-y-0 left-0 rounded-full bg-[#9ad5b7] transition-[width] duration-300"
-              style={{ width: `${projectedScore}%` }}
-            />
-          )}
-          <div
-            className="relative h-full rounded-full bg-[var(--color-accent)] transition-[width] duration-300"
-            style={{ width: `${result.matchScore}%` }}
-          />
-        </div>
-
-        {scoreLift > 0 ? (
-          <div
-            role="status"
-            data-testid="projected-score-banner"
-            className="inline-flex flex-wrap items-center gap-1.5 rounded-[12px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] px-3 py-1.5 text-xs font-medium text-[var(--color-status-done-ink)]"
-          >
-            <span>
-              Simulasi progres: setelah menandai{" "}
-              <span className="font-mono font-semibold tabular-nums">
-                {completedMissingCount}
-              </span>{" "}
-              skill sebagai dikuasai, skor naik menjadi{" "}
-              <span className="font-mono font-semibold tabular-nums">
-                {projectedScore}%
-              </span>{" "}
-              (+{scoreLift} poin).
-            </span>
-          </div>
-        ) : (
-          <p className="text-xs text-[var(--color-ink-muted)]">
-            Tandai skill di peta prioritas belajar sebagai &ldquo;Sudah Dikuasai&rdquo;
-            untuk melihat simulasi kenaikan skor secara langsung.
-          </p>
-        )}
+      <div className="relative h-3 w-full overflow-hidden rounded-full bg-[var(--color-surface-recessed)]">
+        <div
+          className="relative h-full rounded-full bg-[var(--color-accent)] transition-[width] duration-300"
+          style={{ width: `${result.matchScore}%` }}
+        />
       </div>
 
       {isEmptyInput && (
@@ -146,8 +108,7 @@ export function MatchScoreCard({
         >
           Kamu belum memasukkan skill apa pun. Daftar di bawah menampilkan
           seluruh skill utama posisi ini agar kamu bisa mulai belajar dari nol,
-          atau kembali ke langkah <strong>1 Masukkan Skill</strong> untuk
-          mengisi profilmu.
+          atau kembali ke langkah <strong>1 Masukkan Skill</strong>.
         </div>
       )}
 

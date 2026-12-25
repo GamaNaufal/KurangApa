@@ -15,7 +15,7 @@ export const NAV_ITEMS = [
   { href: "/trends", label: "Tren Pasar" },
   { href: "/analyzer", label: "Cek Skill & CV" },
   { href: "/methodology", label: "Cara Kerja" },
-  { href: "/history", label: "Riwayat" },
+  { href: "/learn", label: "Program Belajar" },
 ] as const;
 
 interface PillInsets {
@@ -193,7 +193,7 @@ export function Navbar() {
     NAV_ITEMS.find(
       (item) =>
         pathname === item.href ||
-        (item.href === "/history" && pathname.startsWith("/learn"))
+        (item.href === "/learn" && pathname.startsWith("/learn/"))
     )?.href ?? "";
   const effectiveActiveHref = pendingHref ?? routeActiveHref;
 
