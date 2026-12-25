@@ -30,10 +30,10 @@ describe("Analyzer page (/analyzer)", () => {
     expect(document.getElementById("analyzer-input-panel")).toBeVisible();
     expect(document.getElementById("analyzer-results-panel")).not.toBeVisible();
 
-    // Search synonym "Postgres" -> adds PostgreSQL
+    // Search synonym "Spreadsheets" -> adds Microsoft Excel (in Data Analyst Entry benchmark)
     const searchInput = screen.getByLabelText(/Tambah Skill Manual/i);
-    fireEvent.change(searchInput, { target: { value: "Postgres" } });
-    fireEvent.click(screen.getByRole("option", { name: /PostgreSQL/i }));
+    fireEvent.change(searchInput, { target: { value: "Excel" } });
+    fireEvent.click(screen.getByRole("option", { name: /Microsoft Excel/i }));
 
     // Proceed to Step 2
     fireEvent.click(

@@ -29,8 +29,11 @@ describe("Navbar and Landing page", () => {
     expect(
       screen.getByRole("heading", { level: 1 })
     ).toHaveTextContent(/Cek kurangnya skill-mu/i);
-    expect(screen.getAllByText(/364/).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText(/Menggunakan data contoh/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/1\.?302/).length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getAllByText(/diperbarui 4 November 2023/i).length
+    ).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText(/Menggunakan data contoh/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/jobs_raw\.csv/i)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Mulai Analisis/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Jeda/i })).not.toBeInTheDocument();

@@ -118,7 +118,7 @@ describe("analyzer scoring and simulation", () => {
   });
 
   test("marks cohorts with fewer than 10 postings as low sample", async () => {
-    const metrics = await repo.getMarketSkillMetrics("data-analyst", "senior");
+    const metrics = await repo.getMarketSkillMetrics("ui-ux-designer", "entry");
     expect(metrics.cohortTotal).toBeLessThan(10);
     expect(metrics.isLowSample).toBe(true);
   });

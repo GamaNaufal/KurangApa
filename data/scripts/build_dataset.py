@@ -18,6 +18,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
+csv.field_size_limit(10_000_000)
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 REF_DIR = ROOT / "data" / "reference"
 PROCESSED_DIR = ROOT / "data" / "processed"

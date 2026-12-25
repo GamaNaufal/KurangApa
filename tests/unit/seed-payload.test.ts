@@ -14,15 +14,23 @@ describe("Supabase seed payload builder", () => {
 
     expect(payload.snapshot.version_tag).toBe(bundle.metadata.versionTag);
     expect(payload.snapshot.is_active).toBe(true);
-    expect(payload.snapshot.clean_job_count).toBe(364);
-    expect(payload.snapshot.role_filtered_dropped_count).toBe(10);
-    expect(payload.snapshot.duplicate_dropped_count).toBe(12);
-    expect(payload.snapshot.zero_skill_dropped_count).toBe(8);
+    expect(payload.snapshot.is_sample).toBe(bundle.metadata.isSample);
+    expect(payload.snapshot.clean_job_count).toBe(bundle.metadata.cleanJobCount);
+    expect(payload.snapshot.clean_job_count).toBeGreaterThanOrEqual(300);
+    expect(payload.snapshot.role_filtered_dropped_count).toBe(
+      bundle.metadata.roleFilteredDroppedCount
+    );
+    expect(payload.snapshot.duplicate_dropped_count).toBe(
+      bundle.metadata.duplicateDroppedCount
+    );
+    expect(payload.snapshot.zero_skill_dropped_count).toBe(
+      bundle.metadata.zeroSkillDroppedCount
+    );
 
     expect(payload.roles).toHaveLength(7);
     expect(payload.skills).toHaveLength(95);
     expect(payload.learningResources).toHaveLength(98);
-    expect(payload.roleSkillMetrics).toHaveLength(974);
+    expect(payload.roleSkillMetrics.length).toBeGreaterThan(500);
     expect(payload.roleWorkModeStats).toHaveLength(160);
 
     // Aggregate "all" role must map to SQL NULL role_slug

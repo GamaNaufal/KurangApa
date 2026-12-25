@@ -16,10 +16,10 @@ describe("Trends dashboard (/trends)", () => {
     fireEvent.click(uniqueTab);
     expect(uniqueTab).toHaveAttribute("aria-selected", "true");
 
-    // Filter to Data Analyst + Senior (6 < 10 -> limited data badge appears)
+    // Filter to UI/UX Designer + Entry (8 < 10 -> limited data badge appears)
     fireEvent.click(screen.getByRole("combobox", { name: /Filter Profesi/i }));
-    fireEvent.click(screen.getByRole("option", { name: /Data Analyst/i }));
-    fireEvent.click(screen.getByRole("button", { name: /^Senior$/i }));
+    fireEvent.click(screen.getByRole("option", { name: /UI\/UX Designer/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Entry$/i }));
 
     await waitFor(() => {
       expect(screen.getByText(/Data terbatas/i)).toBeInTheDocument();
@@ -36,7 +36,7 @@ describe("Trends dashboard (/trends)", () => {
     });
     expect(ctaLink).toHaveAttribute(
       "href",
-      "/analyzer?role=data-analyst&level=senior"
+      "/analyzer?role=ui-ux-designer&level=entry"
     );
   });
 });

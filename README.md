@@ -12,9 +12,9 @@ KurangApa adalah aplikasi web berbasis data yang membantu *fresh graduate* dan *
 - **Dashboard Tren Pasar Kerja (`/trends`)**: Filter profesi dan level pengalaman (`Semua`, `Entry`, `Junior`, `Mid`, `Senior`), grafik **Sering Dicari** vs **Skill Kunci** (`Recharts`), sebaran sistem kerja (`Remote`, `Hybrid`, `On-site`), serta perbandingan kebutuhan antar level.
 - **CV & Skill-Gap Analyzer (`/analyzer`)**: Alur 2 langkah berurutan:
   1. **Masukkan Skill:** pilih target profesi dan level, unggah CV PDF/DOCX (maks. `4 MB`, *stateless* di memori), atau tambah skill dengan pencarian alias bilingual (misalnya `Postgres` terbaca `PostgreSQL`).
-  2. **Hasil & Rekomendasi:** skor kecocokan `0-100%`, simulasi kenaikan skor langsung, roadmap prioritas 3 tahap (`Wajib`, `Penguat`, `Tambahan`) lengkap dengan tautan belajar gratis terkurasi, serta **Uji Skill / Quick Quiz** (3 soal per skill untuk **16 skill utama**) dengan lencana **Terverifikasi** dan kartu **Target Penyelesaian (Finish Line)**.
-- **Cara Kerja Penilaian (`/methodology`)**: Penjelasan transparan tentang penyaringan data, kamus skill, rumus pembobotan, batasan sampel kecil, dan privasi CV.
-- **Riwayat & Progres (`/history`)**: Daftar riwayat analisis yang bisa dibuka ulang, rekap skill `Terverifikasi` / `Dikuasai` / `Dipelajari`, serta login opsional **Email Magic Link** (Supabase Auth) untuk menyinkronkan data lintas perangkat.
+  2. **Hasil & Pilih Belajar:** skor kecocokan `0-100%`, daftar skill yang sudah cocok, serta daftar **Skill yang Masih Kurang** yang dikelompokkan dalam 3 tahap (`Wajib`, `Penguat`, `Tambahan`) dengan checkbox pilihan untuk langsung membuat **Program Belajar**.
+- **Program Belajar (`/learn` & `/learn/[id]`)**: Daftar program belajar aktif per posisi target beserta progres persentase. Di dalam tiap program, pengguna menyelesaikan modul secara bertahap (**1. Pelajari Materi gratis** -> **2. Kerjakan Kuis singkat 3 soal** untuk **24 skill utama / 72 soal**) guna meraih lencana **Terverifikasi**, lalu dapat mengecek ulang peningkatan skor di Analyzer. Tersedia juga login opsional **Email Magic Link** (Supabase Auth) untuk menyinkronkan progres lintas perangkat.
+- **Cara Kerja Penilaian (`/methodology`)**: Penjelasan transparan tentang penyaringan data, kamus skill, cara penilaian, batasan sampel kecil, dan privasi CV.
 
 ---
 
@@ -35,21 +35,21 @@ data/scripts/build_dataset.py  -->  data/processed/market-snapshot.json
 
 ## Ringkasan Dataset & Metodologi Aktif
 
-> Catatan transparansi: snapshot aktif saat ini adalah **dataset sampel pengembangan** (`is_sample: true`, versi `sample-2026-12-22-v1`, diperbarui 22 Desember 2026) untuk pengujian pipeline dan demo aplikasi. Ganti dengan `data/raw/jobs_raw.csv` dari dataset lowongan publik Indonesia lalu jalankan ulang pipeline + `npm run db:seed` untuk memakai data pasar aktual.
+Snapshot aktif (`is_sample: false`, versi `live-2023-11-04-v1`, tanggal snapshot **4 November 2023**) dibangun dari dataset publik berlisensi **MIT** [xanderios/linkedin-job-postings](https://huggingface.co/datasets/xanderios/linkedin-job-postings) menggunakan skrip konversi `data/scripts/prepare_linkedin_csv.py` dan pipeline pembersihan + TF-IDF `data/scripts/build_dataset.py`.
 
 ### Hasil Penyaringan Data
 | Tahap | Jumlah Baris |
 | :--- | ---: |
-| Total lowongan awal (`raw_job_count`) | 394 |
-| Lowongan ganda dihapus (`duplicate_dropped_count`) | 12 |
-| Di luar 7 profesi target (`role_filtered_dropped_count`) | 10 |
-| Tanpa skill terdeteksi (`zero_skill_dropped_count`) | 8 |
-| **Lowongan bersih dipakai (`clean_job_count`)** | **364** |
+| Total lowongan awal (`raw_job_count`) | 33.246 |
+| Lowongan ganda dihapus (`duplicate_dropped_count`) | 424 |
+| Di luar 7 profesi target (`role_filtered_dropped_count`) | 31.478 |
+| Tanpa skill terdeteksi (`zero_skill_dropped_count`) | 42 |
+| **Lowongan bersih dipakai (`clean_job_count`)** | **1.302** |
 
 ### Cakupan Kamus & Top 5 Skill Global (`all / all`)
-- **7 profesi**, **95 skill kanonik**, dan **98 tautan sumber belajar gratis**.
-- Top 5 skill paling sering muncul: **SQL** (`48.1%`), **Git & GitHub** (`42.6%`), **Kolaborasi Tim** (`35.2%`), **REST API** (`32.7%`), **JavaScript** (`29.4%`).
-- Sebaran sistem kerja (dari `315` lowongan yang mencantumkan mode kerja; `49` tidak menyebutkan): **Hybrid** `48.9%` (`154`), **Remote** `31.1%` (`98`), **On-site** `20.0%` (`63`).
+- **7 profesi** (`Fullstack Developer` 457, `Product Manager` 209, `Data Analyst` 178, `QA Engineer` 178, `Backend Developer` 112, `Frontend Developer` 86, `UI/UX Designer` 82), **95 skill kanonik**, **98 tautan belajar gratis**, dan **24 kuis verifikasi (72 soal)**.
+- Top 5 skill paling sering muncul: **Komunikasi & Presentasi** (`50.9%`), **Agile & Scrum** (`33.6%`), **Stakeholder Management** (`28.3%`), **SQL** (`26.5%`), **Java** (`24.3%`).
+- Sebaran sistem kerja (dari `739` lowongan yang mencantumkan mode kerja; `563` tidak menyebutkan): **Remote** `50.1%` (`370`), **Hybrid** `29.0%` (`214`), **On-site** `21.0%` (`155`).
 
 ### Rumus Penilaian
 Bobot tiap skill dalam kohort profesi dan level:
