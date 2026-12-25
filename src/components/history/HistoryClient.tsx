@@ -2,10 +2,11 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { AuthPanel } from "@/components/auth/AuthPanel";
+import { useSupabaseAuth } from "@/components/auth/useSupabaseAuth";
 import { RevealOnScroll } from "@/components/shared/RevealOnScroll";
-import { EmptyState, LoadingSkeleton } from "@/components/shared/StateViews";
+import { EmptyState, ErrorState, LoadingSkeleton } from "@/components/shared/StateViews";
 import { EXPERIENCE_LEVEL_LABEL, LEARNING_STATUS_LABEL } from "@/lib/constants";
-import { getLocalProgressRepository } from "@/lib/repositories";
 import type {
   LearningStatus,
   RoleSummary,
@@ -24,9 +25,13 @@ export function HistoryClient({
   skills,
   activeVersionTag,
 }: HistoryClientProps) {
+  const { authEnabled, loading: authLoading, user, progressRepo, syncMessage, signOut } =
+    useSupabaseAuth();
   const [analyses, setAnalyses] = useState<SavedAnalysis[]>([]);
   const [progress, setProgress] = useState<Record<string, LearningStatus>>({});
   const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
 
   const roleNameMap = useMemo(
     () => new Map(roles.map((r) => [r.slug, r.name])),
@@ -38,24 +43,37 @@ export function HistoryClient({
   );
 
   useEffect(() => {
-    const repo = getLocalProgressRepository();
-    void Promise.all([repo.listSavedAnalyses(), repo.getLearningProgress()]).then(
-      ([savedList, savedProgress]) => {
+    if (authLoading) return;
+    let active = true;
+    void Promise.all([
+      progressRepo.listSavedAnalyses(),
+      progressRepo.getLearningProgress(),
+    ])
+      .then(([savedList, savedProgress]) => {
+        if (!active) return;
+        setError(null);
         setAnalyses(savedList);
         setProgress(savedProgress);
         setLoaded(true);
-      }
-    );
-  }, []);
+      })
+      .catch(() => {
+        if (!active) return;
+        setError("Gagal memuat riwayat analisis dan progres belajar.");
+        setLoaded(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [authLoading, progressRepo, syncMessage, reloadTick]);
 
   async function handleDelete(id: string) {
-    await getLocalProgressRepository().deleteAnalysis(id);
+    await progressRepo.deleteAnalysis(id);
     setAnalyses((prev) => prev.filter((item) => item.id !== id));
   }
 
   async function handleStatusChange(skillId: string, status: LearningStatus) {
     setProgress((prev) => ({ ...prev, [skillId]: status }));
-    await getLocalProgressRepository().setSkillProgress(skillId, status);
+    await progressRepo.setSkillProgress(skillId, status);
   }
 
   const trackedSkills = useMemo(
@@ -71,19 +89,37 @@ export function HistoryClient({
     ([, st]) => st === "in_progress"
   ).length;
 
-  if (!loaded) {
-    return <LoadingSkeleton label="Memuat riwayat analisis lokal..." />;
+  if (authLoading || !loaded) {
+    return (
+      <LoadingSkeleton
+        label={
+          user
+            ? "Memuat riwayat analisis dari akun..."
+            : "Memuat riwayat analisis lokal..."
+        }
+      />
+    );
   }
 
   return (
     <div className="space-y-8">
-      <p className="rounded-[14px] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--color-ink-muted)]">
-        Data riwayat dan progres belajarmu{" "}
-        <strong className="font-semibold text-[var(--color-ink)]">
-          tersimpan di browser perangkat ini
-        </strong>{" "}
-        tanpa perlu login.
-      </p>
+      <AuthPanel
+        user={user}
+        authEnabled={authEnabled}
+        syncMessage={syncMessage}
+        onSignOut={signOut}
+      />
+
+      {error && (
+        <ErrorState
+          title="Gagal memuat riwayat"
+          description={error}
+          onRetry={() => {
+            setError(null);
+            setReloadTick((t) => t + 1);
+          }}
+        />
+      )}
 
       <RevealOnScroll>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.45fr_1fr] lg:items-start">

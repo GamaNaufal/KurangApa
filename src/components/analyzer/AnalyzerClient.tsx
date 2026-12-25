@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { useSupabaseAuth } from "@/components/auth/useSupabaseAuth";
 import { CvDropzone } from "@/components/analyzer/CvDropzone";
 import { MatchScoreCard } from "@/components/analyzer/MatchScoreCard";
 import { PriorityRoadmap } from "@/components/analyzer/PriorityRoadmap";
@@ -11,10 +12,7 @@ import { RevealOnScroll } from "@/components/shared/RevealOnScroll";
 import { ErrorState, LoadingSkeleton } from "@/components/shared/StateViews";
 import { analyzeSkillGap, simulateProjectedScore } from "@/lib/analyzer";
 import { EXPERIENCE_LEVEL_OPTIONS } from "@/lib/constants";
-import {
-  getLocalProgressRepository,
-  getMarketRepository,
-} from "@/lib/repositories";
+import { getMarketRepository } from "@/lib/repositories";
 import type {
   DatasetSnapshotMeta,
   ExperienceLevel,
@@ -55,6 +53,7 @@ export function AnalyzerClient({
   initialInputSource,
   historicalBanner,
 }: AnalyzerClientProps) {
+  const { user, progressRepo } = useSupabaseAuth();
   const [role, setRole] = useState<RoleSlug>(initialRole);
   const [level, setLevel] = useState<ExperienceLevel>(initialLevel);
   const [benchmark, setBenchmark] = useState<RoleBenchmark>(initialBenchmark);
@@ -78,10 +77,19 @@ export function AnalyzerClient({
   );
 
   useEffect(() => {
-    void getLocalProgressRepository()
+    let active = true;
+    void progressRepo
       .getLearningProgress()
-      .then((saved) => setLearningProgress(saved));
-  }, []);
+      .then((saved) => {
+        if (active) setLearningProgress(saved);
+      })
+      .catch(() => {
+        // Keep existing state if remote read temporarily fails.
+      });
+    return () => {
+      active = false;
+    };
+  }, [progressRepo]);
 
   useEffect(() => {
     if (role === initialRole && level === initialLevel) return;
@@ -165,14 +173,14 @@ export function AnalyzerClient({
 
   async function handleStatusChange(skillId: string, status: LearningStatus) {
     setLearningProgress((prev) => ({ ...prev, [skillId]: status }));
-    await getLocalProgressRepository().setSkillProgress(skillId, status);
+    await progressRepo.setSkillProgress(skillId, status);
   }
 
   async function handleSaveAnalysis() {
     setSaving(true);
     setSaveFeedback(null);
     try {
-      await getLocalProgressRepository().saveAnalysis({
+      await progressRepo.saveAnalysis({
         snapshotVersionTag: metadata.versionTag,
         roleSlug: role,
         experienceLevel: level,
@@ -184,7 +192,13 @@ export function AnalyzerClient({
           .map((m) => m.skillName),
       });
       setSaveFeedback(
-        "Hasil analisis tersimpan di browser perangkat ini. Lihat di halaman Riwayat."
+        user
+          ? "Hasil analisis tersimpan di akun Supabase kamu. Lihat di halaman Riwayat."
+          : "Hasil analisis tersimpan di browser perangkat ini. Lihat di halaman Riwayat."
+      );
+    } catch {
+      setSaveFeedback(
+        "Gagal menyimpan hasil analisis saat ini. Silakan coba lagi."
       );
     } finally {
       setSaving(false);

@@ -82,4 +82,14 @@ export class LocalProgressRepository implements ProgressRepository {
     const next = { ...current, [skillId]: status };
     writeJson(PROGRESS_KEY, next);
   }
+
+  clearAll(): void {
+    if (!canUseStorage()) return;
+    try {
+      window.localStorage.removeItem(ANALYSES_KEY);
+      window.localStorage.removeItem(PROGRESS_KEY);
+    } catch {
+      // Ignore storage errors silently in guest mode.
+    }
+  }
 }
