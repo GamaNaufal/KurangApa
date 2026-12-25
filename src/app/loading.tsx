@@ -6,7 +6,8 @@ export default function Loading() {
       role="status"
       aria-live="polite"
       aria-label="Memuat halaman"
-      className="mx-auto flex min-h-[55vh] max-w-[1280px] flex-col items-center justify-center gap-3.5 px-4 py-16 text-center ka-fade-in"
+      data-route-loading="true"
+      className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-[1280px] flex-col items-center justify-center gap-3.5 px-4 py-16 text-center ka-fade-in"
     >
       <Spinner size="lg" />
       <p className="text-sm font-medium text-[var(--color-ink-muted)]">

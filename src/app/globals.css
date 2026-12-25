@@ -401,6 +401,10 @@
   will-change: transform;
 }
 
+body:has([data-route-loading="true"]) footer {
+  display: none;
+}
+
 /* Calm editorial hero photograph de-zoom entrance (GPU transform only) */
 @keyframes ka-hero-photo-in {
   from {

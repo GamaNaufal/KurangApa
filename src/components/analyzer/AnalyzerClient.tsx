@@ -71,7 +71,11 @@ export function AnalyzerClient({
   const [cvWarnings, setCvWarnings] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
-  const [showInputPanel, setShowInputPanel] = useState(false);
+  const [step, setStep] = useState<"input" | "results">(
+    initialUserSkills.length > 0 || Boolean(historicalBanner)
+      ? "results"
+      : "input"
+  );
 
   useEffect(() => {
     void getLocalProgressRepository()
@@ -192,118 +196,120 @@ export function AnalyzerClient({
       ? historicalBanner
       : null;
 
+  function goToStep(nextStep: "input" | "results") {
+    setStep(nextStep);
+    if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+      try {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch {
+        // Ignore in jsdom environments where scrollTo is not implemented.
+      }
+    }
+  }
+
   return (
     <div className="space-y-6">
+      {/* Minimal 2-step progress indicator + dataset note */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
+        <nav aria-label="Tahapan analisis" className="flex items-center gap-2">
           <button
             type="button"
-            aria-expanded={showInputPanel}
-            aria-controls="analyzer-input-panel"
-            onClick={() => setShowInputPanel((prev) => !prev)}
-            className="btn-secondary min-h-[40px] px-3.5 text-xs sm:text-sm"
+            aria-current={step === "input" ? "step" : undefined}
+            onClick={() => goToStep("input")}
+            className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 text-xs font-medium transition-colors sm:text-sm ${
+              step === "input"
+                ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white"
+                : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink-secondary)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-ink)]"
+            }`}
           >
-            <svg
-              viewBox="0 0 20 20"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="shrink-0"
-            >
-              <rect x="2.5" y="3.5" width="15" height="13" rx="2.5" />
-              <line x1="7.5" y1="3.5" x2="7.5" y2="16.5" />
-              {showInputPanel ? (
-                <polyline points="12.5 8 10.2 10 12.5 12" />
-              ) : (
-                <polyline points="10.8 8 13 10 10.8 12" />
-              )}
-            </svg>
-            <span>
-              {showInputPanel
-                ? "Sembunyikan Panel Input"
-                : "Tampilkan Panel Input"}
-            </span>
+            <span className="font-mono text-[11px] opacity-80">1</span>
+            <span>Masukkan Skill</span>
           </button>
 
-          {!showInputPanel && (
-            <span className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3.5 text-xs font-medium text-[var(--color-ink-secondary)]">
-              <span className="font-semibold text-[var(--color-ink)]">
-                {roleName}
-              </span>
-              <span aria-hidden="true" className="text-[var(--color-zinc-300)]">
-                ·
-              </span>
-              <span className="font-mono font-semibold text-[var(--color-ink)] tabular-nums">
-                {userSkillIds.length}
-              </span>
-              <span>skill</span>
-            </span>
-          )}
-        </div>
+          <svg
+            viewBox="0 0 16 16"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="text-[var(--color-zinc-300)] shrink-0"
+          >
+            <polyline points="6 3.5 10.5 8 6 12.5" />
+          </svg>
+
+          <button
+            type="button"
+            aria-current={step === "results" ? "step" : undefined}
+            onClick={() => goToStep("results")}
+            className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-4 text-xs font-medium transition-colors sm:text-sm ${
+              step === "results"
+                ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white"
+                : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-ink-secondary)] hover:border-[var(--color-border-strong)] hover:text-[var(--color-ink)]"
+            }`}
+          >
+            <span className="font-mono text-[11px] opacity-80">2</span>
+            <span>Hasil & Rekomendasi</span>
+          </button>
+        </nav>
 
         <DatasetNotice metadata={metadata} compact />
       </div>
 
-      <div
-        className={`grid grid-cols-1 gap-6 lg:items-start ${
-          showInputPanel ? "lg:grid-cols-[0.95fr_1.25fr]" : "lg:grid-cols-1"
+      {/* Step 1: Focused Full-Width Input Stage */}
+      <section
+        id="analyzer-input-panel"
+        hidden={step !== "input"}
+        aria-label="Langkah 1: Masukkan profesi, CV, dan skill"
+        className={`stage-panel p-4 sm:p-6 lg:p-8 space-y-5 ka-fade-in ${
+          step === "input" ? "" : "hidden"
         }`}
       >
-        {/* Left Column: Input Stage (collapsible so results can expand full-width) */}
-        <aside
-          id="analyzer-input-panel"
-          data-lenis-prevent
-          hidden={!showInputPanel}
-          className={`stage-panel ka-subtle-scroll p-4 sm:p-6 space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.75rem)] lg:overflow-y-auto ka-fade-in ${
-            showInputPanel ? "" : "hidden"
-          }`}
-        >
-          <div className="surface-card-elevated p-5 space-y-4">
-            <h2 className="text-base font-semibold text-[var(--color-ink)]">
-              1. Target Profesi & Level
-            </h2>
-            <div className="grid grid-cols-1 gap-3">
-              <div>
-                <label
-                  htmlFor="analyzer-role-select"
-                  className="mb-1.5 block text-xs font-medium text-[var(--color-ink-muted)]"
-                >
-                  Profesi Target
-                </label>
-                <CustomSelect
-                  id="analyzer-role-select"
-                  value={role}
-                  onChange={(val) => setRole(val as RoleSlug)}
-                  options={roles.map((r) => ({ value: r.slug, label: r.name }))}
-                />
-              </div>
+        <div className="surface-card-elevated p-5 sm:p-6 space-y-4">
+          <h2 className="text-base font-semibold text-[var(--color-ink)]">
+            1. Target Profesi & Level
+          </h2>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <label
+                htmlFor="analyzer-role-select"
+                className="mb-1.5 block text-xs font-medium text-[var(--color-ink-muted)]"
+              >
+                Profesi Target
+              </label>
+              <CustomSelect
+                id="analyzer-role-select"
+                value={role}
+                onChange={(val) => setRole(val as RoleSlug)}
+                options={roles.map((r) => ({ value: r.slug, label: r.name }))}
+              />
+            </div>
 
-              <div>
-                <label
-                  htmlFor="analyzer-level-select"
-                  className="mb-1.5 block text-xs font-medium text-[var(--color-ink-muted)]"
-                >
-                  Level Pengalaman
-                </label>
-                <CustomSelect
-                  id="analyzer-level-select"
-                  value={level}
-                  onChange={(val) => setLevel(val as ExperienceLevel)}
-                  options={EXPERIENCE_LEVEL_OPTIONS.map((opt) => ({
-                    value: opt.value,
-                    label: opt.label,
-                  }))}
-                />
-              </div>
+            <div>
+              <label
+                htmlFor="analyzer-level-select"
+                className="mb-1.5 block text-xs font-medium text-[var(--color-ink-muted)]"
+              >
+                Level Pengalaman
+              </label>
+              <CustomSelect
+                id="analyzer-level-select"
+                value={level}
+                onChange={(val) => setLevel(val as ExperienceLevel)}
+                options={EXPERIENCE_LEVEL_OPTIONS.map((opt) => ({
+                  value: opt.value,
+                  label: opt.label,
+                }))}
+              />
             </div>
           </div>
+        </div>
 
-          <div className="surface-card-elevated p-5 space-y-4">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start">
+          <div className="surface-card-elevated p-5 sm:p-6 space-y-4">
             <h2 className="text-base font-semibold text-[var(--color-ink)]">
               2. Unggah CV (Opsional)
             </h2>
@@ -315,7 +321,7 @@ export function AnalyzerClient({
             )}
           </div>
 
-          <div className="surface-card-elevated p-5 space-y-4">
+          <div className="surface-card-elevated p-5 sm:p-6 space-y-4">
             <h2 className="text-base font-semibold text-[var(--color-ink)]">
               3. Sunting Daftar Skill
             </h2>
@@ -332,85 +338,155 @@ export function AnalyzerClient({
               }}
             />
           </div>
-        </aside>
-
-        {/* Right Column: Diagnostics & Staged Learning Roadmap */}
-        <div className="space-y-8 min-w-0">
-          {error ? (
-            <ErrorState
-              title="Gagal memuat daftar skill"
-              description={error}
-            />
-          ) : loading ? (
-            <LoadingSkeleton label="Menghitung ulang skor kecocokan..." />
-          ) : (
-            <>
-              <MatchScoreCard
-                result={result}
-                roleName={roleName}
-                projectedScore={projectedScore}
-                completedMissingCount={completedMissingIds.length}
-                saving={saving}
-                saveFeedback={saveFeedback}
-                onSave={() => void handleSaveAnalysis()}
-                historicalBanner={showHistoricalNotice}
-              />
-
-              <RevealOnScroll delayMs={40}>
-                <section
-                  aria-label="Ringkasan skill yang sudah dikuasai"
-                  className="surface-card-elevated p-5 sm:p-6 space-y-3"
-                >
-                  <h2 className="text-base font-semibold text-[var(--color-ink)]">
-                    Skill Utama yang Sudah Cocok ({result.matchedCount})
-                  </h2>
-                  {result.matchedSkills.length === 0 ? (
-                    <p className="text-sm text-[var(--color-ink-muted)]">
-                      Belum ada skill yang cocok dengan posisi ini. Buka Panel
-                      Input untuk menambahkan skill atau mengunggah CV.
-                    </p>
-                  ) : (
-                    <ul className="flex flex-wrap gap-2">
-                      {result.matchedSkills.map((sk) => (
-                        <li
-                          key={sk.skillId}
-                          className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] px-3 py-1.5 text-xs font-medium text-[var(--color-status-done-ink)]"
-                        >
-                          <svg
-                            viewBox="0 0 16 16"
-                            width="12"
-                            height="12"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                          >
-                            <polyline points="3.5 8.5 6.5 11.5 12.5 5" />
-                          </svg>
-                          <span>{sk.skillName}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </section>
-              </RevealOnScroll>
-
-              <RevealOnScroll delayMs={60}>
-                <PriorityRoadmap
-                  result={result}
-                  resourcesBySkill={resourcesBySkill}
-                  progress={learningProgress}
-                  onStatusChange={(skillId, status) =>
-                    void handleStatusChange(skillId, status)
-                  }
-                />
-              </RevealOnScroll>
-            </>
-          )}
         </div>
-      </div>
+
+        <div className="surface-card-elevated flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="space-y-0.5">
+            <p className="text-sm font-semibold text-[var(--color-ink)]">
+              {roleName} ·{" "}
+              <span className="font-mono tabular-nums">
+                {userSkillIds.length}
+              </span>{" "}
+              skill dipilih
+            </p>
+            <p className="text-xs text-[var(--color-ink-muted)]">
+              {userSkillIds.length === 0
+                ? "Kamu bisa langsung lanjut untuk melihat skill dasar yang paling dibutuhkan profesi ini."
+                : "Klik tombol di kanan untuk melihat skor kecocokan dan urutan belajar."}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => goToStep("results")}
+            className="btn-primary shrink-0"
+          >
+            Lihat Hasil & Rekomendasi
+          </button>
+        </div>
+      </section>
+
+      {/* Step 2: Full-Width Diagnostics & Staged Learning Roadmap */}
+      <section
+        id="analyzer-results-panel"
+        hidden={step !== "results"}
+        aria-label="Langkah 2: Hasil skor dan rekomendasi belajar"
+        className={`space-y-8 min-w-0 ka-fade-in ${
+          step === "results" ? "" : "hidden"
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => goToStep("input")}
+              className="btn-secondary min-h-[40px] px-3.5 text-xs sm:text-sm"
+            >
+              <svg
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="10 3.5 5.5 8 10 12.5" />
+              </svg>
+              <span>Ubah Input Skill</span>
+            </button>
+
+            <span className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3.5 text-xs font-medium text-[var(--color-ink-secondary)]">
+              <span className="font-semibold text-[var(--color-ink)]">
+                {roleName}
+              </span>
+              <span aria-hidden="true" className="text-[var(--color-zinc-300)]">
+                ·
+              </span>
+              <span className="font-mono font-semibold text-[var(--color-ink)] tabular-nums">
+                {userSkillIds.length}
+              </span>
+              <span>skill</span>
+            </span>
+          </div>
+        </div>
+
+        {error ? (
+          <ErrorState
+            title="Gagal memuat daftar skill"
+            description={error}
+          />
+        ) : loading ? (
+          <LoadingSkeleton label="Menghitung ulang skor kecocokan..." />
+        ) : (
+          <>
+            <MatchScoreCard
+              result={result}
+              roleName={roleName}
+              projectedScore={projectedScore}
+              completedMissingCount={completedMissingIds.length}
+              saving={saving}
+              saveFeedback={saveFeedback}
+              onSave={() => void handleSaveAnalysis()}
+              historicalBanner={showHistoricalNotice}
+            />
+
+            <RevealOnScroll delayMs={40}>
+              <section
+                aria-label="Ringkasan skill yang sudah dikuasai"
+                className="surface-card-elevated p-5 sm:p-6 space-y-3"
+              >
+                <h2 className="text-base font-semibold text-[var(--color-ink)]">
+                  Skill Utama yang Sudah Cocok ({result.matchedCount})
+                </h2>
+                {result.matchedSkills.length === 0 ? (
+                  <p className="text-sm text-[var(--color-ink-muted)]">
+                    Belum ada skill yang cocok dengan posisi ini. Klik Ubah
+                    Input Skill untuk menambahkan skill atau mengunggah CV.
+                  </p>
+                ) : (
+                  <ul className="flex flex-wrap gap-2">
+                    {result.matchedSkills.map((sk) => (
+                      <li
+                        key={sk.skillId}
+                        className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] px-3 py-1.5 text-xs font-medium text-[var(--color-status-done-ink)]"
+                      >
+                        <svg
+                          viewBox="0 0 16 16"
+                          width="12"
+                          height="12"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <polyline points="3.5 8.5 6.5 11.5 12.5 5" />
+                        </svg>
+                        <span>{sk.skillName}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </RevealOnScroll>
+
+            <RevealOnScroll delayMs={60}>
+              <PriorityRoadmap
+                result={result}
+                resourcesBySkill={resourcesBySkill}
+                progress={learningProgress}
+                onStatusChange={(skillId, status) =>
+                  void handleStatusChange(skillId, status)
+                }
+              />
+            </RevealOnScroll>
+          </>
+        )}
+      </section>
     </div>
   );
 }

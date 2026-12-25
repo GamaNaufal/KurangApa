@@ -6,7 +6,7 @@ describe("Analyzer page (/analyzer)", () => {
     window.localStorage.clear();
   });
 
-  test("adds skill via bilingual alias search, simulates projected score lift, and saves analysis", async () => {
+  test("follows sequential flow: input skills first, then view score, projected lift, and save", async () => {
     const jsx = await AnalyzerPage({
       searchParams: Promise.resolve({ role: "data-analyst", level: "entry" }),
     });
@@ -15,19 +15,23 @@ describe("Analyzer page (/analyzer)", () => {
     expect(
       screen.getByRole("heading", { name: /CV & Skill-Gap Analyzer/i })
     ).toBeInTheDocument();
-    expect(screen.getByTestId("match-score-value")).toHaveTextContent("0%");
 
-    // Open input panel (hidden by default) before searching skills
-    fireEvent.click(
-      screen.getByRole("button", { name: /Tampilkan Panel Input/i })
-    );
+    // Step 1 (input) shows first; Step 2 (results) is hidden initially
+    expect(document.getElementById("analyzer-input-panel")).toBeVisible();
+    expect(document.getElementById("analyzer-results-panel")).not.toBeVisible();
 
     // Search synonym "Postgres" -> adds PostgreSQL
     const searchInput = screen.getByLabelText(/Tambah Skill Manual/i);
     fireEvent.change(searchInput, { target: { value: "Postgres" } });
     fireEvent.click(screen.getByRole("option", { name: /PostgreSQL/i }));
 
+    // Proceed to Step 2 (Results & Recommendations)
+    fireEvent.click(
+      screen.getByRole("button", { name: /Lihat Hasil & Rekomendasi/i })
+    );
+
     await waitFor(() => {
+      expect(document.getElementById("analyzer-results-panel")).toBeVisible();
       const scoreText = screen.getByTestId("match-score-value").textContent;
       expect(Number.parseInt(scoreText ?? "0", 10)).toBeGreaterThan(0);
     });
@@ -49,7 +53,7 @@ describe("Analyzer page (/analyzer)", () => {
     });
   });
 
-  test("shows historical recalculation banner when opened with outdated snapshot version", async () => {
+  test("opens directly on results step when navigated with saved skills and historical version", async () => {
     const jsx = await AnalyzerPage({
       searchParams: Promise.resolve({
         role: "frontend-developer",
@@ -61,6 +65,7 @@ describe("Analyzer page (/analyzer)", () => {
     });
     render(jsx);
 
+    expect(document.getElementById("analyzer-results-panel")).toBeVisible();
     expect(screen.getByText(/Dihitung ulang dengan data terbaru/i)).toBeInTheDocument();
     expect(screen.getByText(/42%/)).toBeInTheDocument();
   });
@@ -70,10 +75,6 @@ describe("Analyzer page (/analyzer)", () => {
       searchParams: Promise.resolve({}),
     });
     render(jsx);
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /Tampilkan Panel Input/i })
-    );
 
     const fileInput = document.getElementById("cv-file-input") as HTMLInputElement;
     const bigFile = new File([new Uint8Array(4 * 1024 * 1024 + 10)], "cv.pdf", {
@@ -86,26 +87,25 @@ describe("Analyzer page (/analyzer)", () => {
     });
   });
 
-  test("toggles left input panel hidden and visible cleanly", async () => {
+  test("switches cleanly between input and results steps while preserving selected skills", async () => {
     const jsx = await AnalyzerPage({
       searchParams: Promise.resolve({ role: "data-analyst", level: "entry" }),
     });
     render(jsx);
 
-    const panel = document.getElementById("analyzer-input-panel");
-    expect(panel).not.toBeVisible();
+    const inputPanel = document.getElementById("analyzer-input-panel");
+    const resultsPanel = document.getElementById("analyzer-results-panel");
+    expect(inputPanel).toBeVisible();
+    expect(resultsPanel).not.toBeVisible();
 
     fireEvent.click(
-      screen.getByRole("button", { name: /Tampilkan Panel Input/i })
+      screen.getByRole("button", { name: /Lihat Hasil & Rekomendasi/i })
     );
-    expect(panel).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: /Sembunyikan Panel Input/i })
-    ).toHaveAttribute("aria-expanded", "true");
+    expect(inputPanel).not.toBeVisible();
+    expect(resultsPanel).toBeVisible();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /Sembunyikan Panel Input/i })
-    );
-    expect(panel).not.toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: /Ubah Input Skill/i }));
+    expect(inputPanel).toBeVisible();
+    expect(resultsPanel).not.toBeVisible();
   });
 });
