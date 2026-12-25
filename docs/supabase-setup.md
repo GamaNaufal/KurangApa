@@ -16,7 +16,7 @@ Panduan ini menjelaskan langkah menyiapkan proyek Supabase untuk **KurangApa** a
 
 ## 2. Siapkan Environment Variables (`.env.local`)
 
-Salin `.env.example` menjadi `.env.local` di root `D:\PROJEK\KurangApa\`, lalu isi nilai dari **Project Settings -> API** di dashboard Supabase:
+Buat file `.env.local` di root `D:\PROJEK\KurangApa\`, lalu isi nilai dari **Project Settings -> API** di dashboard Supabase:
 
 ```bash
 NEXT_PUBLIC_DATA_SOURCE=json
