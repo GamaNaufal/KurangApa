@@ -35,8 +35,8 @@ Aturan keamanan penting:
 
 ### Opsi A: Melalui SQL Editor (Paling Cepat)
 1. Buka dashboard Supabase -> **SQL Editor** -> **New query**.
-2. Salin seluruh isi [0001_initial_schema.sql](../supabase/migrations/0001_initial_schema.sql) lalu tempel ke editor.
-3. Klik **Run** dan pastikan query selesai tanpa error.
+2. Salin seluruh isi [0001_initial_schema.sql](../supabase/migrations/0001_initial_schema.sql) lalu klik **Run**.
+3. Setelah sukses, jalankan juga seluruh isi [0002_grant_service_role.sql](../supabase/migrations/0002_grant_service_role.sql) lalu klik **Run** agar `service_role` memiliki hak tulis untuk skrip seed.
 
 ### Opsi B: Melalui Supabase CLI
 Jika Supabase CLI sudah terpasang di lokal:
