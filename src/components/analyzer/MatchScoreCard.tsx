@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { LowSampleBadge } from "@/components/shared/StateViews";
 import { EXPERIENCE_LEVEL_LABEL, formatPercent } from "@/lib/constants";
 import type { SkillGapResult } from "@/lib/types";
@@ -12,6 +13,10 @@ interface MatchScoreCardProps {
   completedMissingCount: number;
   saving: boolean;
   saveFeedback: string | null;
+  saveSuccess?: boolean;
+  isEmptyInput?: boolean;
+  showSyncHint?: boolean;
+  onEditInput?: () => void;
   onSave: () => void;
   historicalBanner?: {
     savedScore: number;
@@ -26,6 +31,10 @@ export function MatchScoreCard({
   completedMissingCount,
   saving,
   saveFeedback,
+  saveSuccess = false,
+  isEmptyInput = false,
+  showSyncHint = false,
+  onEditInput,
   onSave,
   historicalBanner,
 }: MatchScoreCardProps) {
@@ -128,13 +137,49 @@ export function MatchScoreCard({
         )}
       </div>
 
-      {saveFeedback && (
-        <p
+      {isEmptyInput && (
+        <div
           role="status"
-          className="rounded-[12px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] px-3.5 py-2 text-xs font-medium text-[var(--color-status-done-ink)]"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#f2d7a4] bg-[var(--color-status-progress-bg)] px-4 py-2.5 text-xs leading-relaxed text-[var(--color-status-progress-ink)]"
         >
-          {saveFeedback}
-        </p>
+          <span>
+            Kamu belum memasukkan skill apa pun. Daftar di bawah menampilkan
+            seluruh skill utama posisi ini agar kamu bisa mulai belajar dari nol.
+          </span>
+          {onEditInput && (
+            <button
+              type="button"
+              onClick={onEditInput}
+              className="font-semibold underline underline-offset-4 hover:text-[var(--color-ink)] shrink-0"
+            >
+              Isi Skill / CV
+            </button>
+          )}
+        </div>
+      )}
+
+      {saveFeedback && (
+        <div
+          role="status"
+          className={`flex flex-wrap items-center justify-between gap-2 rounded-[12px] border px-3.5 py-2.5 text-xs font-medium ${
+            saveSuccess
+              ? "border-[#b9e0cc] bg-[var(--color-status-done-bg)] text-[var(--color-status-done-ink)]"
+              : "border-[#f3cbbd] bg-[var(--color-accent-soft)] text-[var(--color-accent-soft-ink)]"
+          }`}
+        >
+          <span>
+            {saveFeedback}
+            {saveSuccess && showSyncHint && " Masuk lewat email di Riwayat jika ingin sinkron lintas perangkat."}
+          </span>
+          {saveSuccess && (
+            <Link
+              href="/history"
+              className="font-semibold underline underline-offset-4 hover:text-[var(--color-ink)] shrink-0"
+            >
+              Buka Riwayat
+            </Link>
+          )}
+        </div>
       )}
 
       {result.usedSmallCohortFallback && (

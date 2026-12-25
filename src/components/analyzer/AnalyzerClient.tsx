@@ -61,7 +61,7 @@ export function AnalyzerClient({
   initialInputSource,
   historicalBanner,
 }: AnalyzerClientProps) {
-  const { user, progressRepo } = useSupabaseAuth();
+  const { authEnabled, user, progressRepo } = useSupabaseAuth();
   const [role, setRole] = useState<RoleSlug>(initialRole);
   const [level, setLevel] = useState<ExperienceLevel>(initialLevel);
   const [benchmark, setBenchmark] = useState<RoleBenchmark>(initialBenchmark);
@@ -84,6 +84,7 @@ export function AnalyzerClient({
   const [cvWarnings, setCvWarnings] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState(false);
   const [step, setStep] = useState<"input" | "results">(
     initialUserSkills.length > 0 || Boolean(historicalBanner)
       ? "results"
@@ -226,12 +227,14 @@ export function AnalyzerClient({
           .slice(0, 3)
           .map((m) => m.skillName),
       });
+      setSaveSuccess(true);
       setSaveFeedback(
         user
-          ? "Hasil analisis tersimpan di akun Supabase kamu. Lihat di halaman Riwayat."
-          : "Hasil analisis tersimpan di browser perangkat ini. Lihat di halaman Riwayat."
+          ? "Hasil analisis tersimpan di akun Supabase kamu."
+          : "Hasil analisis tersimpan di browser perangkat ini."
       );
     } catch {
+      setSaveSuccess(false);
       setSaveFeedback(
         "Gagal menyimpan hasil analisis saat ini. Silakan coba lagi."
       );
@@ -478,6 +481,10 @@ export function AnalyzerClient({
               completedMissingCount={completedMissingIds.length}
               saving={saving}
               saveFeedback={saveFeedback}
+              saveSuccess={saveSuccess}
+              isEmptyInput={userSkillIds.length === 0}
+              showSyncHint={authEnabled && !user}
+              onEditInput={() => goToStep("input")}
               onSave={() => void handleSaveAnalysis()}
               historicalBanner={showHistoricalNotice}
             />
@@ -497,27 +504,42 @@ export function AnalyzerClient({
                   </p>
                 ) : (
                   <ul className="flex flex-wrap gap-2">
-                    {result.matchedSkills.map((sk) => (
-                      <li
-                        key={sk.skillId}
-                        className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] px-3 py-1.5 text-xs font-medium text-[var(--color-status-done-ink)]"
-                      >
-                        <svg
-                          viewBox="0 0 16 16"
-                          width="12"
-                          height="12"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
+                    {result.matchedSkills.map((sk) => {
+                      const hasQuiz = Boolean(getQuizForSkill(sk.skillId));
+                      const verif = verifications[sk.skillId];
+                      return (
+                        <li
+                          key={sk.skillId}
+                          className="inline-flex items-center gap-1.5 rounded-[12px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] px-3 py-1.5 text-xs font-medium text-[var(--color-status-done-ink)]"
                         >
-                          <polyline points="3.5 8.5 6.5 11.5 12.5 5" />
-                        </svg>
-                        <span>{sk.skillName}</span>
-                      </li>
-                    ))}
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="12"
+                            height="12"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                          >
+                            <polyline points="3.5 8.5 6.5 11.5 12.5 5" />
+                          </svg>
+                          <span>{sk.skillName}</span>
+                          {hasQuiz && (
+                            <button
+                              type="button"
+                              onClick={() => setActiveQuizSkillId(sk.skillId)}
+                              className="ml-1 rounded-[7px] border border-[#96cfaf] bg-white/80 px-2 py-0.5 text-[10px] font-semibold text-[var(--color-status-done-ink)] transition-colors hover:bg-white"
+                            >
+                              {verif?.passed
+                                ? `Terverifikasi ${verif.bestScore}%`
+                                : "Uji"}
+                            </button>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </section>

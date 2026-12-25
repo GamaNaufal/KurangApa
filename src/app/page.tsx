@@ -20,25 +20,25 @@ const WORKFLOW_INDEX = [
     num: "01",
     title: "Masukkan skill atau unggah CV",
     detail:
-      "Ketik skill yang kamu kuasai dengan berbagai gaya penulisan (misalnya Postgres otomatis terbaca PostgreSQL), atau unggah CV PDF/DOCX maksimal 4 MB. File tidak disimpan.",
+      "Mulai dari langkah input fokus: pilih profesi dan level, ketik skill yang kamu kuasai (misalnya Postgres otomatis terbaca PostgreSQL), atau unggah CV PDF/DOCX maks. 4 MB. File tidak disimpan.",
     href: "/analyzer",
-    cta: "Buka Analyzer",
+    cta: "Mulai Input",
   },
   {
     num: "02",
-    title: "Lihat skor & skill yang kurang",
+    title: "Lihat skor & prioritas belajar",
     detail:
-      "Bandingkan profilmu dengan 20 skill teratas yang paling dicari untuk profesi tujuanmu, lengkap dengan penjelasan jelas bagaimana skor dihitung.",
-    href: "/methodology",
-    cta: "Lihat Cara Kerja",
+      "Setelah menekan Lihat Hasil & Rekomendasi, profilmu dibandingkan dengan 20 skill teratas profesi tujuan dan disusun ke 3 tahap belajar (Wajib, Penguat, Tambahan) lengkap dengan tautan gratis.",
+    href: "#mini-simulator",
+    cta: "Coba Simulasi",
   },
   {
     num: "03",
-    title: "Ikuti urutan belajar paling berdampak",
+    title: "Uji pemahaman & raih Target Siap Lamar",
     detail:
-      "Skill yang masih kurang diurutkan ke 3 tahap (Wajib, Penguat, Tambahan) lengkap dengan tautan belajar gratis. Tandai yang sudah kamu pelajari untuk melihat kenaikan skormu.",
-    href: "/analyzer?role=data-analyst&level=entry",
-    cta: "Coba Simulasi",
+      "Selesaikan kuis singkat 3 soal untuk meraih lencana Terverifikasi, pantau simulasi kenaikan skormu hingga Finish Line Tahap 1, lalu simpan riwayat atau sinkronkan lewat email di halaman Riwayat.",
+    href: "/history",
+    cta: "Lihat Riwayat",
   },
 ] as const;
 
@@ -217,7 +217,10 @@ export default async function HomePage() {
 
       {/* Section 5: Interactive 5-Second Mini Skill-Gap Simulator */}
       <RevealOnScroll delayMs={60}>
-        <section className="mx-auto max-w-[1280px] px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8">
+        <section
+          id="mini-simulator"
+          className="scroll-mt-24 mx-auto max-w-[1280px] px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8"
+        >
           <MiniGapSimulator
             benchmark={daEntryBenchmark}
             roleName="Data Analyst"

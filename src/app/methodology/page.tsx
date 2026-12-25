@@ -221,6 +221,12 @@ export default async function MethodologyPage() {
                 CV PDF atau DOCX yang kamu unggah (maksimal 4 MB) hanya dibaca
                 sementara untuk mendeteksi daftar skill dan tidak pernah disimpan.
               </li>
+              <li>
+                Penanda <strong>Sudah Dikuasai</strong> bersifat evaluasi
+                mandiri, sedangkan lencana <strong>Terverifikasi</strong> hanya
+                diberikan setelah lulus kuis pemahaman singkat 3 soal (minimal
+                67%).
+              </li>
             </ul>
 
             <details className="group mt-4 rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 sm:p-5">

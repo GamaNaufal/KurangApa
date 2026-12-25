@@ -4,11 +4,14 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AuthPanel } from "@/components/auth/AuthPanel";
 import { useSupabaseAuth } from "@/components/auth/useSupabaseAuth";
+import { SkillQuizModal } from "@/components/analyzer/SkillQuizModal";
 import { RevealOnScroll } from "@/components/shared/RevealOnScroll";
 import { EmptyState, ErrorState, LoadingSkeleton } from "@/components/shared/StateViews";
+import { getQuizForSkill } from "@/data/skill-quizzes";
 import { EXPERIENCE_LEVEL_LABEL, LEARNING_STATUS_LABEL } from "@/lib/constants";
 import {
   loadSkillVerifications,
+  saveSkillVerification,
   type SkillVerificationRecord,
 } from "@/lib/verification-store";
 import type {
@@ -36,6 +39,9 @@ export function HistoryClient({
   const [verifications, setVerifications] = useState<
     Record<string, SkillVerificationRecord>
   >({});
+  const [activeQuizSkillId, setActiveQuizSkillId] = useState<string | null>(
+    null
+  );
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
@@ -83,6 +89,14 @@ export function HistoryClient({
   async function handleStatusChange(skillId: string, status: LearningStatus) {
     setProgress((prev) => ({ ...prev, [skillId]: status }));
     await progressRepo.setSkillProgress(skillId, status);
+  }
+
+  async function handleQuizFinished(record: SkillVerificationRecord) {
+    const saved = await saveSkillVerification(record, user?.id);
+    setVerifications((prev) => ({ ...prev, [record.skillId]: saved }));
+    if (record.passed) {
+      await handleStatusChange(record.skillId, "done");
+    }
   }
 
   const trackedSkills = useMemo(
@@ -297,6 +311,7 @@ export function HistoryClient({
             <ul className="divide-y divide-[var(--color-border)]">
               {trackedSkills.map(([skillId, status]) => {
                 const verification = verifications[skillId];
+                const hasQuiz = Boolean(getQuizForSkill(skillId));
                 return (
                 <li
                   key={skillId}
@@ -314,21 +329,40 @@ export function HistoryClient({
                       )}
                     </div>
                     <p className="text-xs text-[var(--color-ink-muted)]">
-                      {LEARNING_STATUS_LABEL[status]}
+                      {verification?.passed
+                        ? "Lulus uji pemahaman"
+                        : status === "done"
+                          ? "Dikuasai (mandiri)"
+                          : LEARNING_STATUS_LABEL[status]}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void handleStatusChange(
-                        skillId,
-                        status === "done" ? "in_progress" : "done"
-                      )
-                    }
-                    className="btn-secondary min-h-[38px] px-3 text-xs"
-                  >
-                    {status === "done" ? "Ubah ke Dipelajari" : "Tandai Dikuasai"}
-                  </button>
+                  <div className="flex flex-wrap gap-1.5">
+                    {hasQuiz && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveQuizSkillId(skillId)}
+                        className={
+                          verification?.passed
+                            ? "btn-secondary min-h-[38px] px-3 text-xs"
+                            : "btn-accent min-h-[38px] px-3 text-xs"
+                        }
+                      >
+                        {verification?.passed ? "Ulangi Kuis" : "Uji Skill"}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void handleStatusChange(
+                          skillId,
+                          status === "done" ? "in_progress" : "done"
+                        )
+                      }
+                      className="btn-secondary min-h-[38px] px-3 text-xs"
+                    >
+                      {status === "done" ? "Ubah ke Dipelajari" : "Tandai Dikuasai"}
+                    </button>
+                  </div>
                 </li>
                 );
               })}
@@ -337,6 +371,14 @@ export function HistoryClient({
         </section>
         </div>
       </RevealOnScroll>
+
+      {activeQuizSkillId && getQuizForSkill(activeQuizSkillId) && (
+        <SkillQuizModal
+          quiz={getQuizForSkill(activeQuizSkillId)!}
+          onClose={() => setActiveQuizSkillId(null)}
+          onFinished={(record) => void handleQuizFinished(record)}
+        />
+      )}
     </div>
   );
 }
