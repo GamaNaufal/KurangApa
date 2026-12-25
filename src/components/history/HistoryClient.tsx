@@ -42,6 +42,9 @@ export function HistoryClient({
   const [activeQuizSkillId, setActiveQuizSkillId] = useState<string | null>(
     null
   );
+  const [selectedAnalysisId, setSelectedAnalysisId] = useState<string | null>(
+    null
+  );
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
@@ -84,6 +87,7 @@ export function HistoryClient({
   async function handleDelete(id: string) {
     await progressRepo.deleteAnalysis(id);
     setAnalyses((prev) => prev.filter((item) => item.id !== id));
+    setSelectedAnalysisId((prev) => (prev === id ? null : prev));
   }
 
   async function handleStatusChange(skillId: string, status: LearningStatus) {
@@ -114,6 +118,10 @@ export function HistoryClient({
   const verifiedCount = Object.values(verifications).filter(
     (v) => v.passed
   ).length;
+  const selectedAnalysis = useMemo(
+    () => analyses.find((item) => item.id === selectedAnalysisId) ?? null,
+    [analyses, selectedAnalysisId]
+  );
 
   if (authLoading || !loaded) {
     return (
@@ -148,15 +156,28 @@ export function HistoryClient({
       )}
 
       <RevealOnScroll>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.45fr_1fr] lg:items-start">
+        <div
+          className={
+            selectedAnalysis
+              ? "grid grid-cols-1 gap-6 lg:grid-cols-[1.25fr_1fr] lg:items-start"
+              : "grid grid-cols-1 gap-6"
+          }
+        >
           <section
             aria-label="Daftar analisis tersimpan"
             className="stage-panel p-4 sm:p-6 space-y-4"
           >
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-lg font-medium text-[var(--color-ink)]">
-              Riwayat Analisis ({analyses.length})
-            </h2>
+          <div className="flex flex-wrap items-start justify-between gap-3 px-1">
+            <div className="space-y-1">
+              <h2 className="text-lg font-medium text-[var(--color-ink)]">
+                Riwayat Analisis ({analyses.length})
+              </h2>
+              {analyses.length > 0 && !selectedAnalysis && (
+                <p className="text-xs text-[var(--color-ink-muted)]">
+                  Klik salah satu riwayat analisis untuk melihat progres belajar.
+                </p>
+              )}
+            </div>
             {analyses.length > 0 && (
               <Link href="/analyzer" className="btn-secondary">
                 Analisis Baru
@@ -190,59 +211,93 @@ export function HistoryClient({
                   reopenParams.set("skills", item.userSkills.join(","));
                 }
                 const isOutdated = item.snapshotVersionTag !== activeVersionTag;
+                const isSelected = selectedAnalysis?.id === item.id;
 
                 return (
                   <li
                     key={item.id}
-                    className="group relative overflow-hidden surface-card-elevated p-5 space-y-3 transition-colors duration-200 hover:bg-[var(--color-surface-subtle)]"
+                    style={
+                      isSelected
+                        ? {
+                            borderColor: "var(--color-ink)",
+                            backgroundColor: "var(--color-surface-subtle)",
+                          }
+                        : undefined
+                    }
+                    className="group relative overflow-hidden surface-card-elevated transition-colors duration-200"
                   >
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-[var(--color-accent)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+                      className={`absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[var(--color-accent)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isSelected
+                          ? "scale-x-100"
+                          : "scale-x-0 group-hover:scale-x-100"
+                      }`}
                     />
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="space-y-1">
-                        <h3 className="text-base font-semibold text-[var(--color-ink)]">
-                          {roleName}
-                        </h3>
-                        <p className="text-xs text-[var(--color-ink-muted)]">
-                          {EXPERIENCE_LEVEL_LABEL[item.experienceLevel]} · Input{" "}
-                          {item.inputSource === "cv" ? "CV" : "Manual"} ·{" "}
-                          {new Intl.DateTimeFormat("id-ID", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          }).format(new Date(item.createdAt))}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedAnalysisId((prev) =>
+                          prev === item.id ? null : item.id
+                        )
+                      }
+                      aria-expanded={isSelected}
+                      aria-controls="progres-belajar-panel"
+                      className="block w-full space-y-3 p-5 pb-3 text-left transition-colors duration-200 hover:bg-[var(--color-surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent)]"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="space-y-1">
+                          <h3 className="text-base font-semibold text-[var(--color-ink)]">
+                            {roleName}
+                          </h3>
+                          <p className="text-xs text-[var(--color-ink-muted)]">
+                            {EXPERIENCE_LEVEL_LABEL[item.experienceLevel]} · Input{" "}
+                            {item.inputSource === "cv" ? "CV" : "Manual"} ·{" "}
+                            {new Intl.DateTimeFormat("id-ID", {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            }).format(new Date(item.createdAt))}
+                          </p>
+                        </div>
+
+                        <div className="text-right">
+                          <span className="font-mono text-2xl font-semibold text-[var(--color-ink)] tabular-nums">
+                            {item.matchScore}%
+                          </span>
+                          <span className="block text-[11px] text-[var(--color-ink-muted)]">
+                            {item.userSkills.length} skill dicatat
+                          </span>
+                          <span
+                            className={`mt-1 block text-[11px] font-medium ${
+                              isSelected
+                                ? "text-[var(--color-accent-soft-ink)]"
+                                : "text-[var(--color-ink-secondary)]"
+                            }`}
+                          >
+                            {isSelected ? "Progres terbuka" : "Lihat progres"}
+                          </span>
+                        </div>
+                      </div>
+
+                      {item.topMissingSkillNames.length > 0 && (
+                        <p className="text-xs text-[var(--color-ink-secondary)]">
+                          Prioritas utama saat itu:{" "}
+                          <span className="font-medium text-[var(--color-ink)]">
+                            {item.topMissingSkillNames.join(", ")}
+                          </span>
                         </p>
-                      </div>
+                      )}
 
-                      <div className="text-right">
-                        <span className="font-mono text-2xl font-semibold text-[var(--color-ink)] tabular-nums">
-                          {item.matchScore}%
-                        </span>
-                        <span className="block text-[11px] text-[var(--color-ink-muted)]">
-                          {item.userSkills.length} skill dicatat
-                        </span>
-                      </div>
-                    </div>
+                      {isOutdated && (
+                        <p className="text-[11px] text-[var(--color-status-progress-ink)]">
+                          Data lowongan sudah diperbarui. Membuka ulang akan
+                          menghitung ulang skormu dengan data terbaru.
+                        </p>
+                      )}
+                    </button>
 
-                    {item.topMissingSkillNames.length > 0 && (
-                      <p className="text-xs text-[var(--color-ink-secondary)]">
-                        Prioritas utama saat itu:{" "}
-                        <span className="font-medium text-[var(--color-ink)]">
-                          {item.topMissingSkillNames.join(", ")}
-                        </span>
-                      </p>
-                    )}
-
-                    {isOutdated && (
-                      <p className="text-[11px] text-[var(--color-status-progress-ink)]">
-                        Data lowongan sudah diperbarui. Membuka ulang akan
-                        menghitung ulang skormu dengan data terbaru.
-                      </p>
-                    )}
-
-                    <div className="flex flex-wrap gap-2 pt-1">
+                    <div className="flex flex-wrap gap-2 px-5 pb-5 pt-2">
                       <Link
                         href={`/analyzer?${reopenParams.toString()}`}
                         className="btn-primary"
@@ -264,18 +319,36 @@ export function HistoryClient({
           )}
         </section>
 
-        <section
-          aria-label="Ringkasan progres belajar"
-          className="surface-card-elevated p-5 sm:p-6 space-y-5 lg:sticky lg:top-20"
-        >
-          <div className="space-y-1">
-            <h2 className="text-lg font-medium text-[var(--color-ink)]">
-              Progres Belajar
-            </h2>
-            <p className="text-xs text-[var(--color-ink-muted)]">
-              Rekap seluruh skill yang sedang dipelajari atau sudah dikuasai.
-            </p>
-          </div>
+        {selectedAnalysis && (
+          <section
+            id="progres-belajar-panel"
+            key={selectedAnalysis.id}
+            aria-label="Ringkasan progres belajar"
+            className="ka-page-enter surface-card-elevated p-5 sm:p-6 space-y-5 lg:sticky lg:top-20"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="space-y-1">
+                <h2 className="text-lg font-medium text-[var(--color-ink)]">
+                  Progres Belajar
+                </h2>
+                <p className="text-xs font-medium text-[var(--color-ink-secondary)]">
+                  {roleNameMap.get(selectedAnalysis.roleSlug) ??
+                    selectedAnalysis.roleSlug}{" "}
+                  · {EXPERIENCE_LEVEL_LABEL[selectedAnalysis.experienceLevel]}
+                </p>
+                <p className="text-xs text-[var(--color-ink-muted)]">
+                  Progres skill berlaku lintas profesi.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedAnalysisId(null)}
+                aria-label="Tutup panel progres belajar"
+                className="btn-secondary min-h-[38px] shrink-0 px-3 text-xs"
+              >
+                Tutup
+              </button>
+            </div>
 
           <div className="grid grid-cols-3 gap-2.5">
             <div className="rounded-[16px] border border-[#b9e0cc] bg-[var(--color-status-done-bg)] p-3.5">
@@ -370,7 +443,8 @@ export function HistoryClient({
               })}
             </ul>
           )}
-        </section>
+          </section>
+        )}
         </div>
       </RevealOnScroll>
 
