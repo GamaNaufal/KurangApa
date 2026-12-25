@@ -104,7 +104,7 @@ describe("Analyzer page (/analyzer)", () => {
     expect(inputPanel).not.toBeVisible();
     expect(resultsPanel).toBeVisible();
 
-    fireEvent.click(screen.getByRole("button", { name: /Ubah Input Skill/i }));
+    fireEvent.click(screen.getByRole("button", { name: /1\s*Masukkan Skill/i }));
     expect(inputPanel).toBeVisible();
     expect(resultsPanel).not.toBeVisible();
   });

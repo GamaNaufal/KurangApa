@@ -41,9 +41,9 @@ export function TopSkillsChart({
     value:
       view === "demand"
         ? Math.round(m.demandRate * 1000) / 10
-        : Math.round(m.tfidfNorm * 100) / 100,
+        : Math.round(m.tfidfNorm * 100),
     demandPct: formatPercent(m.demandRate, 1),
-    tfidfNorm: m.tfidfNorm.toFixed(2),
+    keyScore: Math.round(m.tfidfNorm * 100),
     postingCount: m.postingCount,
     cohortTotal: m.cohortTotal,
   }));
@@ -122,10 +122,10 @@ export function TopSkillsChart({
             />
             <XAxis
               type="number"
-              domain={view === "demand" ? [0, 100] : [0, 1]}
+              domain={[0, 100]}
               tick={{ fill: "#52525B", fontSize: 12 }}
               tickFormatter={(val: number) =>
-                view === "demand" ? `${val}%` : val.toFixed(1)
+                view === "demand" ? `${val}%` : `${val}`
               }
               axisLine={{ stroke: "#E4E4E7" }}
               tickLine={false}
@@ -155,7 +155,7 @@ export function TopSkillsChart({
                       `${payload.demandPct} (${payload.postingCount}/${payload.cohortTotal} lowongan)`,
                       "Sering dicari",
                     ]
-                  : [`Skor ${payload.tfidfNorm} (skala 0-1)`, "Skill kunci"];
+                  : [`${payload.keyScore}/100 (relatif paling khas)`, "Skill kunci"];
               }}
             />
             <Bar
@@ -221,7 +221,7 @@ export function TopSkillsChart({
                     {formatPercent(m.demandRate, 1)}
                   </td>
                   <td className="py-2 px-3 text-right font-mono tabular-nums">
-                    {m.tfidfNorm.toFixed(2)}
+                    {Math.round(m.tfidfNorm * 100)}/100
                   </td>
                   <td className="py-2 pl-3 text-right font-mono tabular-nums text-[var(--color-ink-muted)]">
                     {m.postingCount}/{m.cohortTotal}

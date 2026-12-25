@@ -157,9 +157,11 @@ export function HistoryClient({
             <h2 className="text-lg font-medium text-[var(--color-ink)]">
               Riwayat Analisis ({analyses.length})
             </h2>
-            <Link href="/analyzer" className="btn-secondary">
-              Analisis Baru
-            </Link>
+            {analyses.length > 0 && (
+              <Link href="/analyzer" className="btn-secondary">
+                Analisis Baru
+              </Link>
+            )}
           </div>
 
           {analyses.length === 0 ? (

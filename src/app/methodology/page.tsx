@@ -180,19 +180,19 @@ export default async function MethodologyPage() {
                 </p>
                 <ul className="space-y-2.5 text-sm leading-relaxed text-[var(--color-ink-secondary)] list-disc pl-5">
                   <li>
-                    <strong>Seberapa sering dicari (65%):</strong> makin banyak
-                    lowongan yang meminta skill tersebut, makin tinggi bobotnya.
+                    <strong>Seberapa sering dicari:</strong> makin banyak
+                    lowongan yang meminta skill tersebut, makin besar perannya
+                    dalam hasil penilaian.
                   </li>
                   <li>
-                    <strong>Skill kunci profesi (35%):</strong> skill
-                    yang paling identik dengan satu bidang mendapat nilai lebih
-                    dibanding skill umum yang muncul di semua pekerjaan.
+                    <strong>Kekhasan untuk profesi:</strong> skill yang menjadi
+                    ciri utama satu bidang diprioritaskan dibanding skill umum
+                    yang muncul di hampir semua pekerjaan.
                   </li>
                 </ul>
                 <p className="text-sm leading-relaxed text-[var(--color-ink-secondary)]">
-                  Skormu dihitung dengan membandingkan total nilai skill yang sudah
-                  kamu kuasai terhadap total nilai maksimal 20 skill teratas untuk
-                  posisi dan level yang kamu pilih.
+                  Skormu menunjukkan seberapa lengkap skill utama yang sudah
+                  kamu miliki untuk posisi dan level yang kamu pilih.
                 </p>
               </div>
             </ScrollParallax>
@@ -228,45 +228,6 @@ export default async function MethodologyPage() {
                 67%).
               </li>
             </ul>
-
-            <details className="group mt-4 rounded-[18px] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 sm:p-5">
-              <summary className="inline-flex min-h-[40px] list-none items-center gap-2 text-sm font-medium text-[var(--color-ink)] [&::-webkit-details-marker]:hidden">
-                <svg
-                  viewBox="0 0 16 16"
-                  width="14"
-                  height="14"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                  className="shrink-0 transition-transform duration-150 group-open:rotate-180"
-                >
-                  <polyline points="4 6 8 10 12 6" />
-                </svg>
-                <span>Detail teknis metode perhitungan (opsional)</span>
-              </summary>
-              <div className="mt-3 space-y-2.5 border-t border-[var(--color-border)] pt-3 text-xs leading-relaxed text-[var(--color-ink-secondary)]">
-                <p>
-                  Rumus bobot kepentingan skill:{" "}
-                  <code className="rounded bg-white px-1.5 py-0.5 font-mono text-[11px]">
-                    importance_score = 0.65 * demand_rate + 0.35 * tfidf_norm
-                  </code>
-                  .
-                </p>
-                <p>
-                  Skor skill kunci dihitung memakai TF-IDF biner (smooth IDF,
-                  normalisasi L2) pada himpunan skill unik tiap lowongan bersih,
-                  lalu dinormalisasi terhadap nilai maksimum dalam kelompok profesi
-                  dan level yang sama agar berada pada skala 0 sampai 1.
-                </p>
-                <p>
-                  Simbol khusus seperti C++, C#, .NET, Go, dan R memakai pencocokan
-                  batas kata peka konteks agar tidak tertukar dengan kata umum.
-                </p>
-              </div>
-            </details>
 
             <div className="flex flex-wrap gap-3 pt-3">
               <Link href="/analyzer" className="btn-primary">

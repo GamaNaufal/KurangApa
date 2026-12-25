@@ -306,6 +306,21 @@ export function AnalyzerClient({
             <span className="font-mono text-[11px] opacity-80">2</span>
             <span>Hasil & Rekomendasi</span>
           </button>
+
+          {step === "results" && (
+            <span className="hidden sm:inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3.5 text-xs font-medium text-[var(--color-ink-secondary)]">
+              <span className="font-semibold text-[var(--color-ink)]">
+                {roleName}
+              </span>
+              <span aria-hidden="true" className="text-[var(--color-zinc-300)]">
+                ·
+              </span>
+              <span className="font-mono font-semibold text-[var(--color-ink)] tabular-nums">
+                {userSkillIds.length}
+              </span>
+              <span>skill</span>
+            </span>
+          )}
         </nav>
 
         <DatasetNotice metadata={metadata} compact />
@@ -427,44 +442,6 @@ export function AnalyzerClient({
           step === "results" ? "" : "hidden"
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => goToStep("input")}
-              className="btn-secondary min-h-[40px] px-3.5 text-xs sm:text-sm"
-            >
-              <svg
-                viewBox="0 0 16 16"
-                width="14"
-                height="14"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <polyline points="10 3.5 5.5 8 10 12.5" />
-              </svg>
-              <span>Ubah Input Skill</span>
-            </button>
-
-            <span className="inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-3.5 text-xs font-medium text-[var(--color-ink-secondary)]">
-              <span className="font-semibold text-[var(--color-ink)]">
-                {roleName}
-              </span>
-              <span aria-hidden="true" className="text-[var(--color-zinc-300)]">
-                ·
-              </span>
-              <span className="font-mono font-semibold text-[var(--color-ink)] tabular-nums">
-                {userSkillIds.length}
-              </span>
-              <span>skill</span>
-            </span>
-          </div>
-        </div>
-
         {error ? (
           <ErrorState
             title="Gagal memuat daftar skill"
@@ -484,7 +461,6 @@ export function AnalyzerClient({
               saveSuccess={saveSuccess}
               isEmptyInput={userSkillIds.length === 0}
               showSyncHint={authEnabled && !user}
-              onEditInput={() => goToStep("input")}
               onSave={() => void handleSaveAnalysis()}
               historicalBanner={showHistoricalNotice}
             />
@@ -553,13 +529,11 @@ export function AnalyzerClient({
                 verifications={verifications}
                 roleName={roleName}
                 projectedScore={projectedScore}
-                saving={saving}
                 onStatusChange={(skillId, status) =>
                   void handleStatusChange(skillId, status)
                 }
                 onStartQuiz={(skillId) => setActiveQuizSkillId(skillId)}
                 onRecheckInput={() => goToStep("input")}
-                onSaveAnalysis={() => void handleSaveAnalysis()}
               />
             </RevealOnScroll>
           </>

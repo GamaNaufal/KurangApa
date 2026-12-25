@@ -24,11 +24,9 @@ interface PriorityRoadmapProps {
   verifications: Record<string, SkillVerificationRecord>;
   roleName: string;
   projectedScore: number;
-  saving: boolean;
   onStatusChange: (skillId: string, status: LearningStatus) => void;
   onStartQuiz: (skillId: string) => void;
   onRecheckInput: () => void;
-  onSaveAnalysis: () => void;
 }
 
 const STAGE_ORDER: PriorityStage[] = [1, 2, 3];
@@ -41,11 +39,9 @@ export function PriorityRoadmap({
   verifications,
   roleName,
   projectedScore,
-  saving,
   onStatusChange,
   onStartQuiz,
   onRecheckInput,
-  onSaveAnalysis,
 }: PriorityRoadmapProps) {
   if (result.missingSkills.length === 0) {
     return (
@@ -56,17 +52,17 @@ export function PriorityRoadmap({
           </h2>
           <p className="text-sm leading-relaxed">
             Profil skill kamu sudah mencakup seluruh skill utama untuk posisi{" "}
-            <strong>{roleName}</strong> pada level ini. Kamu bisa menyimpan
-            hasil ini atau cek ulang dengan target level lebih tinggi.
+            <strong>{roleName}</strong> pada level ini. Kamu bisa mencoba target
+            level lebih tinggi untuk tantangan berikutnya.
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5">
-          <button type="button" onClick={onRecheckInput} className="btn-secondary">
+          <button type="button" onClick={onRecheckInput} className="btn-primary">
             Ubah Target Level
           </button>
-          <button type="button" onClick={onSaveAnalysis} disabled={saving} className="btn-primary">
-            {saving ? "Menyimpan..." : "Simpan Hasil Analisis"}
-          </button>
+          <Link href="/history" className="btn-secondary">
+            Lihat Riwayat & Lencana
+          </Link>
         </div>
       </div>
     );
@@ -312,14 +308,6 @@ export function PriorityRoadmap({
         <div className="flex flex-wrap gap-2.5 pt-1">
           <button type="button" onClick={onRecheckInput} className="btn-primary">
             Cek Ulang dengan CV Terbaru
-          </button>
-          <button
-            type="button"
-            onClick={onSaveAnalysis}
-            disabled={saving}
-            className="btn-secondary"
-          >
-            {saving ? "Menyimpan..." : "Simpan Progres"}
           </button>
           <Link href="/history" className="btn-secondary">
             Lihat Riwayat & Lencana

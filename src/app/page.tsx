@@ -233,16 +233,10 @@ export default async function HomePage() {
       <RevealOnScroll delayMs={60}>
         <section className="mx-auto max-w-[1160px] px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
           <ScrollParallax mode="range" shiftY={14}>
-            <div className="mb-8 flex flex-col gap-3 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+            <div className="mb-8 sm:mb-10">
               <h2 className="text-[clamp(1.75rem,3vw,2.5rem)] font-medium leading-[1.15] tracking-[-0.025em] text-[var(--color-ink)]">
                 Alur diagnostik dalam tiga tahap.
               </h2>
-              <Link
-                href="/analyzer"
-                className="btn-primary self-start sm:self-auto"
-              >
-                Cek Skill-mu Sekarang
-              </Link>
             </div>
           </ScrollParallax>
 

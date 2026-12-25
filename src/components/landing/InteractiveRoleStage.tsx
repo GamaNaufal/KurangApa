@@ -38,9 +38,8 @@ export function InteractiveRoleStage({ roles }: InteractiveRoleStageProps) {
             </span>
           </h2>
           <p className="max-w-[46ch] text-[0.9375rem] leading-[1.6] text-[var(--color-ink-secondary)]">
-            Pilih profesi di bawah untuk langsung melihat 5 skill teratasnya.
-            Penilaian menggabungkan seberapa sering skill diminta (65%) dan
-            peran skill itu sebagai kunci posisi pilihanmu (35%).
+            Pilih profesi di bawah untuk langsung melihat 5 skill yang paling
+            sering dibutuhkan perusahaan berdasarkan data lowongan kerja.
           </p>
         </div>
 
@@ -98,22 +97,13 @@ export function InteractiveRoleStage({ roles }: InteractiveRoleStageProps) {
               lowongan
             </p>
           </div>
-          <div className="flex items-center gap-3 text-xs text-[var(--color-ink-muted)]">
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 rounded-[2px] bg-[var(--color-accent)]"
-              />
-              Sering dicari
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 rounded-[2px] bg-[var(--color-series-tfidf)]"
-              />
-              Skill kunci
-            </span>
-          </div>
+          <span className="inline-flex items-center gap-1.5 text-xs text-[var(--color-ink-muted)]">
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-[2px] bg-[var(--color-accent)]"
+            />
+            Persentase lowongan
+          </span>
         </div>
 
         <div key={`${activeRole.slug}-bars`} className="mt-5 space-y-4 ka-fade-in">
@@ -123,33 +113,15 @@ export function InteractiveRoleStage({ roles }: InteractiveRoleStageProps) {
                 <span className="font-medium text-[var(--color-ink)]">
                   {skill.skillName}
                 </span>
-                <span className="shrink-0 whitespace-nowrap font-mono text-xs text-[var(--color-ink-muted)] tabular-nums">
-                  Skor {skill.importanceScore.toFixed(2)}
+                <span className="shrink-0 whitespace-nowrap font-mono text-xs font-semibold text-[var(--color-accent)] tabular-nums">
+                  {formatPercent(skill.demandRate)}
                 </span>
               </div>
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--color-surface-recessed)]">
-                    <div
-                      className="h-full rounded-full bg-[var(--color-accent)] ka-bar-fill"
-                      style={{ width: `${Math.round(skill.demandRate * 100)}%` }}
-                    />
-                  </div>
-                  <span className="w-10 text-right font-mono text-[11px] text-[var(--color-ink-secondary)] tabular-nums">
-                    {formatPercent(skill.demandRate)}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--color-surface-recessed)]">
-                    <div
-                      className="h-full rounded-full bg-[var(--color-series-tfidf)] ka-bar-fill"
-                      style={{ width: `${Math.round(skill.tfidfNorm * 100)}%` }}
-                    />
-                  </div>
-                  <span className="w-10 text-right font-mono text-[11px] text-[var(--color-ink-secondary)] tabular-nums">
-                    {skill.tfidfNorm.toFixed(2)}
-                  </span>
-                </div>
+              <div className="h-2.5 overflow-hidden rounded-full bg-[var(--color-surface-recessed)]">
+                <div
+                  className="h-full rounded-full bg-[var(--color-accent)] ka-bar-fill"
+                  style={{ width: `${Math.round(skill.demandRate * 100)}%` }}
+                />
               </div>
             </div>
           ))}
