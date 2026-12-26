@@ -9,30 +9,48 @@
       "sql"
     ],
     "expectedBenchmarkIds": [
-      "communication",
       "sql",
-      "excel",
-      "tableau",
-      "power-bi",
-      "etl",
-      "data-visualization",
-      "statistics",
-      "problem-solving",
-      "python",
-      "stakeholder-mgmt",
-      "r-lang",
-      "collaboration",
-      "data-cleaning",
       "looker-studio",
-      "product-discovery",
+      "statistics",
+      "dbt",
+      "etl",
+      "python",
+      "tableau",
+      "r-lang",
+      "excel",
+      "kpi-metrics",
+      "communication",
+      "data-visualization",
+      "problem-solving",
+      "bug-tracking",
+      "airflow",
+      "google-analytics",
       "agile-scrum",
-      "machine-learning"
+      "web-security",
+      "ab-testing",
+      "git"
     ],
     "expectedUsedSmallCohortFallback": false,
-    "expectedMatchScore": 23,
+    "expectedMatchScore": 17,
     "expectedMissingOrder": [
       {
-        "skillId": "communication",
+        "skillId": "statistics",
+        "stage": 1
+      },
+      {
+        "skillId": "looker-studio",
+        "stage": 1
+      },
+      {
+        "skillId": "dbt",
+        "stage": 1
+      },
+      {
+        "skillId": "etl",
+        "stage": 1
+      },
+      {
+        "skillId": "python",
         "stage": 1
       },
       {
@@ -40,19 +58,27 @@
         "stage": 1
       },
       {
-        "skillId": "data-visualization",
+        "skillId": "r-lang",
         "stage": 1
       },
       {
-        "skillId": "power-bi",
+        "skillId": "kpi-metrics",
+        "stage": 1
+      },
+      {
+        "skillId": "communication",
+        "stage": 1
+      },
+      {
+        "skillId": "data-visualization",
         "stage": 2
       },
       {
-        "skillId": "etl",
+        "skillId": "bug-tracking",
         "stage": 2
       },
       {
-        "skillId": "statistics",
+        "skillId": "agile-scrum",
         "stage": 2
       },
       {
@@ -60,39 +86,23 @@
         "stage": 2
       },
       {
-        "skillId": "python",
+        "skillId": "airflow",
         "stage": 2
       },
       {
-        "skillId": "stakeholder-mgmt",
+        "skillId": "git",
         "stage": 3
       },
       {
-        "skillId": "data-cleaning",
+        "skillId": "google-analytics",
         "stage": 3
       },
       {
-        "skillId": "r-lang",
+        "skillId": "web-security",
         "stage": 3
       },
       {
-        "skillId": "collaboration",
-        "stage": 3
-      },
-      {
-        "skillId": "agile-scrum",
-        "stage": 3
-      },
-      {
-        "skillId": "looker-studio",
-        "stage": 3
-      },
-      {
-        "skillId": "product-discovery",
-        "stage": 3
-      },
-      {
-        "skillId": "machine-learning",
+        "skillId": "ab-testing",
         "stage": 3
       }
     ]
@@ -110,96 +120,10 @@
       "react",
       "tailwind"
     ],
-    "expectedBenchmarkIds": [
-      "html",
-      "css",
-      "javascript",
-      "communication",
-      "collaboration",
-      "csharp",
-      "stakeholder-mgmt",
-      "sql",
-      "laravel",
-      "visual-design",
-      "php",
-      "dotnet",
-      "rest-api",
-      "interaction-design",
-      "excel",
-      "typescript",
-      "angular",
-      "bug-tracking",
-      "react",
-      "linux"
-    ],
-    "expectedUsedSmallCohortFallback": false,
-    "expectedMatchScore": 33,
-    "expectedMissingOrder": [
-      {
-        "skillId": "communication",
-        "stage": 1
-      },
-      {
-        "skillId": "collaboration",
-        "stage": 1
-      },
-      {
-        "skillId": "csharp",
-        "stage": 1
-      },
-      {
-        "skillId": "stakeholder-mgmt",
-        "stage": 1
-      },
-      {
-        "skillId": "sql",
-        "stage": 1
-      },
-      {
-        "skillId": "laravel",
-        "stage": 2
-      },
-      {
-        "skillId": "visual-design",
-        "stage": 2
-      },
-      {
-        "skillId": "php",
-        "stage": 2
-      },
-      {
-        "skillId": "rest-api",
-        "stage": 2
-      },
-      {
-        "skillId": "dotnet",
-        "stage": 2
-      },
-      {
-        "skillId": "excel",
-        "stage": 3
-      },
-      {
-        "skillId": "typescript",
-        "stage": 3
-      },
-      {
-        "skillId": "interaction-design",
-        "stage": 3
-      },
-      {
-        "skillId": "bug-tracking",
-        "stage": 3
-      },
-      {
-        "skillId": "angular",
-        "stage": 3
-      },
-      {
-        "skillId": "linux",
-        "stage": 3
-      }
-    ]
+    "expectedBenchmarkIds": [],
+    "expectedUsedSmallCohortFallback": true,
+    "expectedMatchScore": 0,
+    "expectedMissingOrder": []
   },
   {
     "name": "backend-mid-symbols",
@@ -217,36 +141,36 @@
       "rest-api"
     ],
     "expectedBenchmarkIds": [
+      "collaboration",
       "java",
-      "python",
       "rest-api",
-      "aws",
-      "communication",
-      "spring-boot",
-      "system-design",
-      "microservices",
-      "agile-scrum",
-      "javascript",
-      "git",
-      "jest-vitest",
       "linux",
-      "react",
-      "css",
-      "html",
-      "nodejs",
+      "bug-tracking",
+      "cpp",
+      "communication",
+      "mysql",
+      "go",
+      "microservices",
+      "prototyping",
+      "agile-scrum",
+      "docker",
+      "cicd",
+      "postgresql",
+      "python",
+      "git",
       "sql",
       "stakeholder-mgmt",
-      "mysql"
+      "system-design"
     ],
     "expectedUsedSmallCohortFallback": false,
-    "expectedMatchScore": 11,
+    "expectedMatchScore": 25,
     "expectedMissingOrder": [
       {
-        "skillId": "java",
+        "skillId": "collaboration",
         "stage": 1
       },
       {
-        "skillId": "python",
+        "skillId": "java",
         "stage": 1
       },
       {
@@ -254,15 +178,15 @@
         "stage": 1
       },
       {
-        "skillId": "aws",
+        "skillId": "bug-tracking",
         "stage": 2
       },
       {
-        "skillId": "spring-boot",
+        "skillId": "linux",
         "stage": 2
       },
       {
-        "skillId": "system-design",
+        "skillId": "prototyping",
         "stage": 2
       },
       {
@@ -270,11 +194,11 @@
         "stage": 2
       },
       {
-        "skillId": "microservices",
+        "skillId": "mysql",
         "stage": 2
       },
       {
-        "skillId": "javascript",
+        "skillId": "python",
         "stage": 3
       },
       {
@@ -282,27 +206,11 @@
         "stage": 3
       },
       {
-        "skillId": "jest-vitest",
-        "stage": 3
-      },
-      {
-        "skillId": "react",
-        "stage": 3
-      },
-      {
-        "skillId": "css",
-        "stage": 3
-      },
-      {
-        "skillId": "html",
-        "stage": 3
-      },
-      {
-        "skillId": "linux",
-        "stage": 3
-      },
-      {
         "skillId": "sql",
+        "stage": 3
+      },
+      {
+        "skillId": "microservices",
         "stage": 3
       },
       {
@@ -310,7 +218,11 @@
         "stage": 3
       },
       {
-        "skillId": "mysql",
+        "skillId": "cicd",
+        "stage": 3
+      },
+      {
+        "skillId": "system-design",
         "stage": 3
       }
     ]
@@ -327,93 +239,15 @@
       "wireframing"
     ],
     "expectedBenchmarkIds": [
-      "communication",
-      "prototyping",
-      "stakeholder-mgmt",
-      "figma",
-      "prd-writing",
-      "collaboration",
-      "wireframing",
-      "user-research",
-      "visual-design",
-      "responsive-design",
-      "css",
-      "agile-scrum",
-      "html",
-      "design-system",
-      "ab-testing",
-      "web-security",
-      "usability-testing",
-      "accessibility",
-      "bug-tracking",
-      "nodejs"
+      "interaction-design",
+      "figma"
     ],
-    "expectedUsedSmallCohortFallback": false,
-    "expectedMatchScore": 29,
+    "expectedUsedSmallCohortFallback": true,
+    "expectedMatchScore": 49,
     "expectedMissingOrder": [
       {
-        "skillId": "communication",
+        "skillId": "interaction-design",
         "stage": 1
-      },
-      {
-        "skillId": "stakeholder-mgmt",
-        "stage": 1
-      },
-      {
-        "skillId": "prd-writing",
-        "stage": 1
-      },
-      {
-        "skillId": "collaboration",
-        "stage": 2
-      },
-      {
-        "skillId": "responsive-design",
-        "stage": 2
-      },
-      {
-        "skillId": "visual-design",
-        "stage": 2
-      },
-      {
-        "skillId": "css",
-        "stage": 2
-      },
-      {
-        "skillId": "agile-scrum",
-        "stage": 2
-      },
-      {
-        "skillId": "html",
-        "stage": 3
-      },
-      {
-        "skillId": "design-system",
-        "stage": 3
-      },
-      {
-        "skillId": "ab-testing",
-        "stage": 3
-      },
-      {
-        "skillId": "usability-testing",
-        "stage": 3
-      },
-      {
-        "skillId": "bug-tracking",
-        "stage": 3
-      },
-      {
-        "skillId": "nodejs",
-        "stage": 3
-      },
-      {
-        "skillId": "web-security",
-        "stage": 3
-      },
-      {
-        "skillId": "accessibility",
-        "stage": 3
       }
     ]
   },
@@ -424,36 +258,32 @@
     "cvText": "Kandidat disiplin dan teliti tanpa kata kunci teknis.",
     "expectedSkillIds": [],
     "expectedBenchmarkIds": [
-      "manual-testing",
-      "communication",
-      "automation-testing",
       "product-discovery",
-      "selenium",
-      "agile-scrum",
-      "sql",
-      "java",
-      "python",
-      "prd-writing",
-      "cicd",
-      "api-testing",
-      "collaboration",
-      "machine-learning",
+      "automation-testing",
+      "communication",
       "stakeholder-mgmt",
+      "cicd",
+      "agile-scrum",
+      "collaboration",
+      "manual-testing",
+      "python",
+      "machine-learning",
+      "typescript",
+      "playwright",
+      "problem-solving",
       "bug-tracking",
-      "git",
-      "bdd-cucumber",
+      "prd-writing",
+      "docker",
       "excel",
-      "csharp"
+      "roadmapping",
+      "cpp",
+      "performance-testing"
     ],
     "expectedUsedSmallCohortFallback": false,
     "expectedMatchScore": 0,
     "expectedMissingOrder": [
       {
-        "skillId": "manual-testing",
-        "stage": 1
-      },
-      {
-        "skillId": "communication",
+        "skillId": "product-discovery",
         "stage": 1
       },
       {
@@ -461,19 +291,23 @@
         "stage": 1
       },
       {
-        "skillId": "product-discovery",
-        "stage": 2
+        "skillId": "communication",
+        "stage": 1
+      },
+      {
+        "skillId": "stakeholder-mgmt",
+        "stage": 1
       },
       {
         "skillId": "agile-scrum",
         "stage": 2
       },
       {
-        "skillId": "selenium",
+        "skillId": "cicd",
         "stage": 2
       },
       {
-        "skillId": "sql",
+        "skillId": "manual-testing",
         "stage": 2
       },
       {
@@ -481,31 +315,15 @@
         "stage": 2
       },
       {
-        "skillId": "prd-writing",
-        "stage": 3
-      },
-      {
-        "skillId": "java",
-        "stage": 3
-      },
-      {
-        "skillId": "api-testing",
-        "stage": 3
-      },
-      {
-        "skillId": "cicd",
-        "stage": 3
-      },
-      {
-        "skillId": "stakeholder-mgmt",
-        "stage": 3
-      },
-      {
         "skillId": "collaboration",
-        "stage": 3
+        "stage": 2
       },
       {
         "skillId": "machine-learning",
+        "stage": 3
+      },
+      {
+        "skillId": "typescript",
         "stage": 3
       },
       {
@@ -513,7 +331,15 @@
         "stage": 3
       },
       {
-        "skillId": "git",
+        "skillId": "playwright",
+        "stage": 3
+      },
+      {
+        "skillId": "problem-solving",
+        "stage": 3
+      },
+      {
+        "skillId": "prd-writing",
         "stage": 3
       },
       {
@@ -521,11 +347,19 @@
         "stage": 3
       },
       {
-        "skillId": "bdd-cucumber",
+        "skillId": "roadmapping",
         "stage": 3
       },
       {
-        "skillId": "csharp",
+        "skillId": "docker",
+        "stage": 3
+      },
+      {
+        "skillId": "cpp",
+        "stage": 3
+      },
+      {
+        "skillId": "performance-testing",
         "stage": 3
       }
     ]

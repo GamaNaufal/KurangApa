@@ -17,9 +17,10 @@ import {
 } from "@/lib/constants";
 import {
   buildAnalyzerRecheckHref,
-  loadCompletedMaterials,
+  loadSyncedMaterials,
+  mergeCompletedMaterials,
   resolveAnalysisPlanSkills,
-  saveCompletedMaterial,
+  saveSyncedMaterial,
 } from "@/lib/learning-plan";
 import {
   loadSkillVerifications,
@@ -87,15 +88,16 @@ export function LearnProgramClient({
       progressRepo.listSavedAnalyses(),
       progressRepo.getLearningProgress(),
       loadSkillVerifications(user?.id),
+      loadSyncedMaterials(user?.id),
     ])
-      .then(([savedList, savedProgress, savedVerifications]) => {
+      .then(([savedList, savedProgress, savedVerifications, savedMaterials]) => {
         if (!active) return;
         const found = savedList.find((item) => item.id === analysisId) ?? null;
         setError(null);
         setAnalysis(found);
-        setProgress(savedProgress);
-        setVerifications(savedVerifications);
-        setMaterialsRead(loadCompletedMaterials());
+        setProgress((prev) => ({ ...savedProgress, ...prev }));
+        setVerifications((prev) => ({ ...savedVerifications, ...prev }));
+        setMaterialsRead((prev) => mergeCompletedMaterials(prev, savedMaterials));
         setLoaded(true);
       })
       .catch(() => {
@@ -109,8 +111,13 @@ export function LearnProgramClient({
   }, [analysisId, authLoading, progressRepo, reloadTick, user?.id]);
 
   function handleMarkMaterial(skillId: string, completed: boolean) {
-    const next = saveCompletedMaterial(skillId, completed);
-    setMaterialsRead(next);
+    setMaterialsRead((prev) => {
+      const next = { ...prev };
+      if (completed) next[skillId] = true;
+      else delete next[skillId];
+      return next;
+    });
+    void saveSyncedMaterial(skillId, completed, user?.id);
     if (completed && (progress[skillId] ?? "todo") === "todo") {
       setProgress((prev) => ({ ...prev, [skillId]: "in_progress" }));
       void progressRepo.setSkillProgress(skillId, "in_progress");
@@ -127,8 +134,8 @@ export function LearnProgramClient({
     const saved = await saveSkillVerification(record, user?.id);
     setVerifications((prev) => ({ ...prev, [record.skillId]: saved }));
     if (record.passed) {
-      const nextMaterials = saveCompletedMaterial(record.skillId, true);
-      setMaterialsRead(nextMaterials);
+      setMaterialsRead((prev) => ({ ...prev, [record.skillId]: true }));
+      void saveSyncedMaterial(record.skillId, true, user?.id);
       setProgress((prev) => ({ ...prev, [record.skillId]: "done" }));
       await progressRepo.setSkillProgress(record.skillId, "done");
     }

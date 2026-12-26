@@ -32,7 +32,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "sql-2",
         prompt:
           "Kamu ingin menampilkan semua pelanggan meskipun mereka belum pernah membuat transaksi. JOIN apa yang paling tepat?",
-        options: ["INNER JOIN", "LEFT JOIN", "CROSS JOIN", "SELF JOIN"],
+        options: [
+          "INNER JOIN",
+          "LEFT JOIN",
+          "CROSS JOIN",
+          "SELF JOIN",
+        ],
         correctIndex: 1,
         explanation:
           "LEFT JOIN mempertahankan seluruh baris dari tabel kiri (pelanggan) dan mengisi NULL bila tidak ada pasangan transaksi.",
@@ -42,12 +47,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Fungsi mana yang menghitung jumlah nilai unik di kolom email?",
         options: [
-          "COUNT(email)",
-          "SUM(DISTINCT email)",
           "COUNT(DISTINCT email)",
+          "SUM(DISTINCT email)",
+          "COUNT(email)",
           "UNIQUE(email)",
         ],
-        correctIndex: 2,
+        correctIndex: 0,
         explanation:
           "COUNT(DISTINCT kolom) menghitung banyaknya nilai berbeda dan mengabaikan duplikat maupun NULL.",
       },
@@ -61,8 +66,13 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "git-1",
         prompt:
           "Perintah mana yang menggabungkan commit dari branch lain ke branch yang sedang aktif?",
-        options: ["git push", "git merge", "git clone", "git init"],
-        correctIndex: 1,
+        options: [
+          "git push",
+          "git init",
+          "git clone",
+          "git merge",
+        ],
+        correctIndex: 3,
         explanation:
           "git merge menyatukan riwayat perubahan dari branch target ke branch saat ini.",
       },
@@ -72,11 +82,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Kapan sebaiknya kamu membuat branch baru di repositori tim?",
         options: [
           "Hanya setelah proyek selesai dirilis",
-          "Saat mengerjakan fitur atau perbaikan bug terpisah",
           "Setiap kali mengganti nama variabel",
+          "Saat mengerjakan fitur atau perbaikan bug terpisah",
           "Tidak pernah, langsung commit ke main",
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           "Branch fitur menjaga branch utama tetap stabil dan memudahkan review melalui Pull Request.",
       },
@@ -104,8 +114,13 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "rest-1",
         prompt:
           "Kode status HTTP mana yang paling tepat saat request berhasil membuat data baru?",
-        options: ["200 OK", "201 Created", "204 No Content", "302 Found"],
-        correctIndex: 1,
+        options: [
+          "201 Created",
+          "200 OK",
+          "204 No Content",
+          "302 Found",
+        ],
+        correctIndex: 0,
         explanation:
           "201 Created menandakan resource baru berhasil dibuat di server.",
       },
@@ -113,8 +128,13 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "rest-2",
         prompt:
           "HTTP method mana yang umumnya bersifat idempoten untuk mengganti seluruh resource yang sudah ada?",
-        options: ["POST", "PUT", "CONNECT", "TRACE"],
-        correctIndex: 1,
+        options: [
+          "POST",
+          "TRACE",
+          "CONNECT",
+          "PUT",
+        ],
+        correctIndex: 3,
         explanation:
           "PUT menggantikan resource pada URI tertentu sehingga mengirim request yang sama berulang kali menghasilkan state akhir yang sama.",
       },
@@ -141,7 +161,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
       {
         id: "js-1",
         prompt: "Apa hasil dari ekspresi `\"5\" === 5` di JavaScript?",
-        options: ["true", "false", "undefined", "NaN"],
+        options: [
+          "true",
+          "false",
+          "undefined",
+          "NaN",
+        ],
         correctIndex: 1,
         explanation:
           "Operator === membandingkan nilai sekaligus tipe data, jadi string \"5\" berbeda dengan number 5.",
@@ -150,8 +175,13 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "js-2",
         prompt:
           "Method array mana yang membuat array baru berisi elemen hasil transformasi setiap item?",
-        options: ["forEach()", "map()", "push()", "splice()"],
-        correctIndex: 1,
+        options: [
+          "map()",
+          "forEach()",
+          "push()",
+          "splice()",
+        ],
+        correctIndex: 0,
         explanation:
           "map() mengembalikan array baru dengan panjang sama tanpa mengubah array asli.",
       },
@@ -159,8 +189,13 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "js-3",
         prompt:
           "Keyword mana yang dipakai di dalam fungsi async untuk menunggu hasil sebuah Promise?",
-        options: ["defer", "await", "yield", "wait"],
-        correctIndex: 1,
+        options: [
+          "defer",
+          "wait",
+          "yield",
+          "await",
+        ],
+        correctIndex: 3,
         explanation:
           "await menjeda eksekusi fungsi async sampai Promise selesai (resolved atau rejected).",
       },
@@ -176,11 +211,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Mengapa setiap elemen hasil `.map()` di JSX sebaiknya memiliki prop `key` yang unik?",
         options: [
           "Agar CSS grid bisa bekerja",
-          "Agar React dapat melacak item mana yang berubah, ditambah, atau dihapus",
           "Agar komponen otomatis tersimpan di localStorage",
+          "Agar React dapat melacak item mana yang berubah, ditambah, atau dihapus",
           "Supaya TypeScript tidak menandai error tipe string",
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           "key yang stabil membantu proses rekonsiliasi React tetap akurat dan efisien.",
       },
@@ -188,8 +223,13 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "react-2",
         prompt:
           "Hook mana yang tepat untuk menyimpan nilai state lokal interaktif di komponen fungsi?",
-        options: ["useState", "useMemo", "useId", "useRef"],
-        correctIndex: 0,
+        options: [
+          "useMemo",
+          "useState",
+          "useId",
+          "useRef",
+        ],
+        correctIndex: 1,
         explanation:
           "useState memicu render ulang saat nilainya diperbarui melalui setter.",
       },
@@ -198,12 +238,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Bagaimana cara benar memperbarui array di state React agar perubahan terdeteksi?",
         options: [
-          "Memodifikasi array lama dengan items.push(baru)",
           "Membuat array baru seperti setItems([...items, baru])",
+          "Memodifikasi array lama dengan items.push(baru)",
           "Menghapus DOM lalu reload halaman",
           "Mengubah variabel global di luar komponen",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "State React diperlakukan immutable; mengganti referensi dengan array baru memastikan React mendeteksi perubahan.",
       },
@@ -219,11 +259,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Apa tujuan utama penggunaan union type seperti `\"entry\" | \"mid\" | \"senior\"`?",
         options: [
           "Mengubah kode menjadi Python",
-          "Membatasi nilai hanya ke pilihan tertentu dan mencegah salah ketik saat compile",
-          "Mempercepat koneksi internet browser",
           "Menghapus kebutuhan validasi database",
+          "Mempercepat koneksi internet browser",
+          "Membatasi nilai hanya ke pilihan tertentu dan mencegah salah ketik saat compile",
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           "Union type menangkap kesalahan nilai ilegal lebih awal sebelum kode dijalankan.",
       },
@@ -233,11 +273,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Kapan sebaiknya memilih tipe `unknown` dibanding `any` untuk input yang belum pasti?",
         options: [
           "Saat ingin mematikan seluruh pengecekan tipe",
-          "Saat ingin memaksa pengecekan tipe sebelum nilai dipakai",
           "Hanya untuk angka desimal",
+          "Saat ingin memaksa pengecekan tipe sebelum nilai dipakai",
           "Tidak ada bedanya antara keduanya",
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           "unknown lebih aman karena mewajibkan type narrowing sebelum properti atau method diakses.",
       },
@@ -264,8 +304,13 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "html-1",
         prompt:
           "Elemen HTML semantik mana yang paling tepat untuk navigasi utama situs?",
-        options: ["<div>", "<span>", "<nav>", "<b>"],
-        correctIndex: 2,
+        options: [
+          "<nav>",
+          "<span>",
+          "<div>",
+          "<b>",
+        ],
+        correctIndex: 0,
         explanation:
           "<nav> memberi makna struktural bagi pembaca layar dan mesin pencari bahwa isinya adalah kumpulan tautan navigasi.",
       },
@@ -275,11 +320,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Mengapa atribut `alt` pada gambar informatif penting?",
         options: [
           "Untuk mengatur ukuran border gambar",
-          "Memberi deskripsi teks bagi pengguna pembaca layar dan saat gambar gagal dimuat",
-          "Supaya gambar bisa diklik seperti tombol",
           "Mengubah format PNG menjadi JPEG otomatis",
+          "Supaya gambar bisa diklik seperti tombol",
+          "Memberi deskripsi teks bagi pengguna pembaca layar dan saat gambar gagal dimuat",
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           "Atribut alt meningkatkan aksesibilitas dan konteks ketika gambar tidak terlihat.",
       },
@@ -289,11 +334,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Bagaimana cara menghubungkan `<label>` dengan `<input>` secara aksesibel?",
         options: [
           "Menaruh warna yang sama",
-          "Menyamakan nilai `for` pada label dengan `id` pada input",
           "Menggunakan class CSS yang sama",
+          "Menyamakan nilai `for` pada label dengan `id` pada input",
           "Menulis komentar HTML di atas input",
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           "Relasi for/id membuat klik label memfokuskan input dan pembaca layar menyebutkan label input tersebut.",
       },
@@ -307,7 +352,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "css-1",
         prompt:
           "Properti layout CSS mana yang paling cocok untuk mengatur baris DAN kolom secara dua dimensi?",
-        options: ["display: inline", "display: grid", "float: left", "position: static"],
+        options: [
+          "display: inline",
+          "display: grid",
+          "float: left",
+          "position: static",
+        ],
         correctIndex: 1,
         explanation:
           "CSS Grid dirancang khusus untuk tata letak dua dimensi (baris dan kolom sekaligus).",
@@ -317,12 +367,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Apa efek `box-sizing: border-box` pada elemen?",
         options: [
-          "Menghilangkan seluruh padding",
           "Padding dan border ikut dihitung di dalam total width dan height elemen",
+          "Menghilangkan seluruh padding",
           "Membuat elemen selalu memenuhi tinggi layar",
           "Menyembunyikan scrollbar horizontal",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "border-box membuat perhitungan lebar jauh lebih mudah diprediksi dan mencegah overflow tak sengaja.",
       },
@@ -330,8 +380,13 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "css-3",
         prompt:
           "Di CSS Flexbox, properti mana yang meratakan item di sumbu utama (horizontal pada flex-row)?",
-        options: ["justify-content", "align-items", "gap-y", "z-index"],
-        correctIndex: 0,
+        options: [
+          "z-index",
+          "align-items",
+          "gap-y",
+          "justify-content",
+        ],
+        correctIndex: 3,
         explanation:
           "justify-content mengatur perataan pada main axis, sedangkan align-items mengatur cross axis.",
       },
@@ -345,7 +400,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "py-1",
         prompt:
           "Struktur data bawaan Python mana yang menyimpan pasangan key dan value?",
-        options: ["list", "tuple", "dict", "set"],
+        options: [
+          "list",
+          "tuple",
+          "dict",
+          "set",
+        ],
         correctIndex: 2,
         explanation:
           "Dictionary (dict) memetakan key unik ke value dan sangat cepat untuk pencarian.",
@@ -368,8 +428,13 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "py-3",
         prompt:
           "Dalam Pandas, method mana yang menampilkan ringkasan statistik kolom numerik (mean, min, max, kuartil)?",
-        options: ["df.head()", "df.describe()", "df.drop()", "df.rename()"],
-        correctIndex: 1,
+        options: [
+          "df.describe()",
+          "df.head()",
+          "df.drop()",
+          "df.rename()",
+        ],
+        correctIndex: 0,
         explanation:
           "df.describe() cepat memberi gambaran sebaran, median, dan potensi outlier pada tahap EDA.",
       },
@@ -383,8 +448,13 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "excel-1",
         prompt:
           "Fitur Excel mana yang paling cepat untuk merangkum dan mengelompokkan ribuan baris penjualan per wilayah?",
-        options: ["Format Painter", "PivotTable", "Spell Check", "WordArt"],
-        correctIndex: 1,
+        options: [
+          "Format Painter",
+          "WordArt",
+          "Spell Check",
+          "PivotTable",
+        ],
+        correctIndex: 3,
         explanation:
           "PivotTable memungkinkan agregasi, pengelompokan, dan filter ribuan baris secara dinamis tanpa rumus panjang.",
       },
@@ -392,8 +462,13 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "excel-2",
         prompt:
           "Fungsi mana yang menjumlahkan nilai dengan satu syarat tertentu (misalnya hanya kategori 'Remote')?",
-        options: ["SUMIF", "COUNT", "CONCAT", "PROPER"],
-        correctIndex: 0,
+        options: [
+          "CONCAT",
+          "COUNT",
+          "SUMIF",
+          "PROPER",
+        ],
+        correctIndex: 2,
         explanation:
           "SUMIF menjumlahkan sel hanya pada baris yang memenuhi kriteria yang ditentukan.",
       },
@@ -421,8 +496,13 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "stat-1",
         prompt:
           "Ukuran pusat mana yang lebih tahan terhadap nilai ekstrem (outlier), misalnya saat mengukur data gaji?",
-        options: ["Mean (rata-rata)", "Median (nilai tengah)", "Range", "Maximum"],
-        correctIndex: 1,
+        options: [
+          "Median (nilai tengah)",
+          "Mean (rata-rata)",
+          "Range",
+          "Maximum",
+        ],
+        correctIndex: 0,
         explanation:
           "Median tidak mudah tertarik naik atau turun oleh segelintir angka yang sangat tinggi atau sangat rendah.",
       },
@@ -432,11 +512,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Korelasi kuat antara dua variabel berarti apa?",
         options: [
           "Variabel pertama pasti menyebabkan variabel kedua",
-          "Keduanya cenderung bergerak bersama, namun belum tentu ada sebab-akibat",
-          "Datanya pasti bebas dari kesalahan",
           "Nilainya selalu sama persis",
+          "Datanya pasti bebas dari kesalahan",
+          "Keduanya cenderung bergerak bersama, namun belum tentu ada sebab-akibat",
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           "Korelasi tidak otomatis berarti kausalitas; selalu cek faktor perancu atau lakukan eksperimen terkontrol.",
       },
@@ -446,11 +526,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Mengapa sampel kecil (misalnya 3 lowongan) perlu diberi peringatan saat membaca persentase?",
         options: [
           "Persentasenya tidak bisa dihitung",
-          "Satu perubahan kecil bisa mengubah persentase secara drastis sehingga kurang mewakili populasi",
           "Karena komputer selalu salah membagi angka kecil",
+          "Satu perubahan kecil bisa mengubah persentase secara drastis sehingga kurang mewakili populasi",
           "Tidak perlu peringatan karena 3 sudah cukup",
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           "Pada sampel sangat kecil, variansi tinggi membuat kesimpulan mudah bias.",
       },
@@ -464,7 +544,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "figma-1",
         prompt:
           "Fitur Figma mana yang membuat tombol otomatis menyesuaikan lebar saat teks di dalamnya berubah?",
-        options: ["Drop Shadow", "Auto Layout", "Eyedropper", "Flatten"],
+        options: [
+          "Drop Shadow",
+          "Auto Layout",
+          "Eyedropper",
+          "Flatten",
+        ],
         correctIndex: 1,
         explanation:
           "Auto Layout mengatur padding, jarak antar elemen, dan responsivitas komponen secara otomatis.",
@@ -474,12 +559,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Mengapa tim desain memakai Components & Variants di Figma?",
         options: [
-          "Supaya ukuran file selalu besar",
           "Untuk menjaga konsistensi UI dan memperbarui banyak halaman dari satu sumber utama",
+          "Supaya ukuran file selalu besar",
           "Agar gambar otomatis jadi PDF",
           "Menggantikan kebutuhan prototyping",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "Perubahan pada komponen utama langsung tercermin pada seluruh instance yang terhubung.",
       },
@@ -488,12 +573,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Apa fungsi utama Variables / Styles warna pada design system?",
         options: [
-          "Menyimpan token warna konsisten (termasuk mode terang/gelap) agar mudah diubah massal",
+          "Mengirim email ke developer",
           "Mengacak warna setiap frame",
           "Menghapus border gambar",
-          "Mengirim email ke developer",
+          "Menyimpan token warna konsisten (termasuk mode terang/gelap) agar mudah diubah massal",
         ],
-        correctIndex: 0,
+        correctIndex: 3,
         explanation:
           "Token warna mempermudah kolaborasi desain ke kode (handoff) dan menjaga kontras tetap terkendali.",
       },
@@ -509,11 +594,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Manakah contoh pertanyaan wawancara pengguna yang TIDAK mengarahkan jawaban?",
         options: [
           "Menurutmu fitur ini sudah sangat membantu, kan?",
-          "Ceritakan terakhir kali kamu kesulitan melamar pekerjaan secara online.",
           "Pasti kamu benci mengisi form panjang, ya?",
+          "Ceritakan terakhir kali kamu kesulitan melamar pekerjaan secara online.",
           "Maukah kamu membayar untuk fitur keren ini?",
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           "Pertanyaan terbuka berbasis pengalaman nyata menghindari bias jawaban yang terlalu positif atau diarahkan.",
       },
@@ -557,11 +642,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Bagian penting mana yang wajib ada agar test case bisa dijalankan ulang oleh QA lain?",
         options: [
           "Warna tema editor",
-          "Langkah pengujian (steps), data uji, dan hasil yang diharapkan (expected result)",
-          "Jam makan siang tim",
           "Jumlah commit Git",
+          "Jam makan siang tim",
+          "Langkah pengujian (steps), data uji, dan hasil yang diharapkan (expected result)",
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           "Steps dan expected result memastikan pengujian bersifat objektif dan dapat direproduksi.",
       },
@@ -569,8 +654,13 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "qa-2",
         prompt:
           "Saat input form menerima angka 1 sampai 100, nilai mana yang termasuk pengujian Boundary Value?",
-        options: ["25 dan 50", "0, 1, 100, dan 101", "Hanya 50", "17 dan 63"],
-        correctIndex: 1,
+        options: [
+          "25 dan 50",
+          "Hanya 50",
+          "0, 1, 100, dan 101",
+          "17 dan 63",
+        ],
+        correctIndex: 2,
         explanation:
           "Bug validasi paling sering muncul tepat di batas bawah, batas atas, dan sedikit di luar batas.",
       },
@@ -599,12 +689,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Apa fokus utama pertemuan Daily Scrum (stand-up singkat)?",
         options: [
-          "Evaluasi gaji tahunan",
           "Menyelaraskan progres menuju sprint goal dan mengangkat hambatan (blocker)",
+          "Evaluasi gaji tahunan",
           "Menulis dokumen kontrak klien",
           "Mempresentasikan produk ke publik",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "Daily Scrum berlangsung singkat agar tim tetap sinkron dan segera menyelesaikan hambatan kerja.",
       },
@@ -614,11 +704,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Siapa yang paling bertanggung jawab mengurutkan prioritas Product Backlog?",
         options: [
           "Database Administrator",
-          "Product Owner",
-          "Server Provider",
           "Desainer Logo",
+          "Server Provider",
+          "Product Owner",
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           "Product Owner memaksimalkan nilai produk dengan menjaga kejelasan dan urutan prioritas backlog.",
       },
@@ -627,11 +717,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt: "Apa tujuan utama Sprint Retrospective?",
         options: [
           "Mencari siapa yang salah saat ada bug",
-          "Meninjau cara kerja tim dan menyepakati perbaikan kecil untuk sprint berikutnya",
           "Menambah fitur di tengah sprint yang sudah ditutup",
+          "Meninjau cara kerja tim dan menyepakati perbaikan kecil untuk sprint berikutnya",
           "Menghitung biaya iklan",
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           "Retrospective mendorong perbaikan proses berkelanjutan dalam suasana yang konstruktif.",
       },
@@ -660,12 +750,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Dalam kerangka OKR, apa peran Key Results?",
         options: [
-          "Daftar tugas harian tanpa target",
           "Indikator terukur yang menunjukkan apakah Objective berhasil dicapai",
+          "Daftar tugas harian tanpa target",
           "Judul slogan perusahaan",
           "Catatan cuti tim",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "Objective adalah tujuan yang inspiratif, sementara Key Results adalah ukuran konkret kemajuannya.",
       },
@@ -675,11 +765,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Mengapa Product Manager perlu berhati-hati terhadap vanity metrics (seperti total tampilan halaman mentah)?",
         options: [
           "Karena angkanya tidak bisa dimasukkan ke spreadsheet",
-          "Karena terlihat bagus namun belum tentu mencerminkan manfaat nyata atau retensi pengguna",
-          "Karena selalu bernilai negatif",
           "Karena hanya dipakai tim keamanan",
+          "Karena selalu bernilai negatif",
+          "Karena terlihat bagus namun belum tentu mencerminkan manfaat nyata atau retensi pengguna",
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           "Metrik yang bisa ditindaklanjuti (activation, retention, conversion) membantu mengambil keputusan produk lebih tajam.",
       },
@@ -693,7 +783,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "pg-1",
         prompt:
           "Tipe data PostgreSQL mana yang paling efisien untuk menyimpan dan mengindeks dokumen JSON yang sering di-query?",
-        options: ["TEXT", "JSON", "JSONB", "BYTEA"],
+        options: [
+          "TEXT",
+          "JSON",
+          "JSONB",
+          "BYTEA",
+        ],
         correctIndex: 2,
         explanation:
           "JSONB menyimpan data dalam format biner terurai sehingga mendukung indeks GIN dan query key/value jauh lebih cepat daripada JSON biasa.",
@@ -702,7 +797,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "pg-2",
         prompt:
           "Perintah mana yang menampilkan rencana eksekusi beserta waktu nyata query untuk mencari bottleneck?",
-        options: ["DESCRIBE TABLE", "EXPLAIN ANALYZE", "SHOW PLAN", "VACUUM FULL"],
+        options: [
+          "DESCRIBE TABLE",
+          "EXPLAIN ANALYZE",
+          "SHOW PLAN",
+          "VACUUM FULL",
+        ],
         correctIndex: 1,
         explanation:
           "EXPLAIN ANALYZE benar-benar menjalankan query dan menampilkan waktu eksekusi aktual serta penggunaan indeks.",
@@ -712,12 +812,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Apa kegunaan constraint UNIQUE pada kombinasi kolom (user_id, skill_id)?",
         options: [
-          "Mempercepat pengurutan abjad",
           "Mencegah duplikasi baris dengan pasangan user dan skill yang sama",
+          "Mempercepat pengurutan abjad",
           "Mengenkripsi isi kolom otomatis",
           "Menghapus baris lama setiap hari",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "Composite UNIQUE constraint menjaga integritas data agar satu pengguna tidak memiliki dua entri ganda untuk skill yang sama.",
       },
@@ -733,11 +833,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Mengapa operasi berat CPU sinkron (misalnya loop jutaan iterasi) berbahaya di main thread Node.js?",
         options: [
           "Karena Node.js tidak mendukung angka besar",
-          "Karena memblokir Event Loop sehingga semua request lain ikut tertahan",
-          "Karena otomatis menghapus node_modules",
           "Karena hanya bisa berjalan di browser",
+          "Karena otomatis menghapus node_modules",
+          "Karena memblokir Event Loop sehingga semua request lain ikut tertahan",
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           "Node.js berjalan di single-threaded Event Loop; tugas CPU sinkron yang lama akan menunda penanganan request I/O lainnya.",
       },
@@ -747,11 +847,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Di mana variabel rahasia seperti API key atau string koneksi database sebaiknya disimpan di aplikasi Node.js?",
         options: [
           "Ditulis langsung di kode lalu di-commit ke Git",
-          "Di environment variables (.env lokal yang masuk .gitignore)",
           "Di folder public agar mudah diakses",
+          "Di environment variables (.env lokal yang masuk .gitignore)",
           "Di dalam package.json",
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           "Menyimpan kredensial di environment variables yang di-gitignore mencegah kebocoran rahasia ke repositori kode.",
       },
@@ -779,7 +879,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "pd-1",
         prompt:
           "Method Pandas mana yang paling umum dipakai untuk menghapus baris yang memiliki nilai kosong (NaN) pada kolom tertentu?",
-        options: ["df.dropna(subset=[...])", "df.sort_values()", "df.head()", "df.describe()"],
+        options: [
+          "df.dropna(subset=[...])",
+          "df.sort_values()",
+          "df.head()",
+          "df.describe()",
+        ],
         correctIndex: 0,
         explanation:
           "dropna(subset=[...]) membuang baris yang bernilai NaN hanya pada kolom target tanpa menghapus baris yang kolom lainya kosong.",
@@ -789,12 +894,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Apa perbedaan utama antara df.loc dan df.iloc?",
         options: [
-          "loc memilih berdasarkan label indeks/nama kolom, sedangkan iloc berdasarkan posisi integer",
+          "Keduanya identik tanpa perbedaan",
           "loc hanya untuk angka, iloc hanya untuk teks",
           "iloc mengubah file CSV asli secara permanen",
-          "Keduanya identik tanpa perbedaan",
+          "loc memilih berdasarkan label indeks/nama kolom, sedangkan iloc berdasarkan posisi integer",
         ],
-        correctIndex: 0,
+        correctIndex: 3,
         explanation:
           "loc berbasis label (label-based indexing), sementara iloc berbasis posisi urutan angka 0, 1, 2 (integer-position indexing).",
       },
@@ -803,12 +908,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Kombinasi method mana yang dipakai untuk menghitung total penjualan per kategori produk?",
         options: [
-          "df.groupby('kategori')['penjualan'].sum()",
-          "df.merge('kategori')",
           "df.rename('penjualan')",
+          "df.merge('kategori')",
+          "df.groupby('kategori')['penjualan'].sum()",
           "df.isna().head()",
         ],
-        correctIndex: 0,
+        correctIndex: 2,
         explanation:
           "groupby() mengelompokkan baris berdasarkan nilai kategori lalu sum() menjumlahkan kolom penjualan tiap kelompok.",
       },
@@ -837,12 +942,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Jika kolom tanggal berisi campuran format '2026-01-05' dan '05/01/2026', langkah pembersihan apa yang tepat?",
         options: [
-          "Biarkan saja sebagai teks acak",
           "Standarkan seluruh nilai ke satu format tanggal konsisten (misalnya ISO YYYY-MM-DD)",
+          "Biarkan saja sebagai teks acak",
           "Hapus seluruh kolom tanggal",
           "Ubah semua tanggal menjadi hari ini",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "Standardisasi ke format ISO memastikan pengurutan waktu dan agregasi bulanan berjalan akurat.",
       },
@@ -852,11 +957,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Saat menemukan outlier ekstrem pada data gaji (misalnya salah ketik tambah 3 nol), langkah pertama yang benar adalah?",
         options: [
           "Langsung menggantinya dengan angka 0",
-          "Memverifikasi apakah itu error input atau nilai nyata sebelum memutuskan koreksi/pengecualian",
-          "Menghapus seluruh dataset",
           "Menggandakan baris tersebut",
+          "Menghapus seluruh dataset",
+          "Memverifikasi apakah itu error input atau nilai nyata sebelum memutuskan koreksi/pengecualian",
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           "Investigasi sumber outlier mencegah kita membuang data valid sekaligus melindungi rata-rata dari kesalahan ketik.",
       },
@@ -871,12 +976,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Jenis grafik mana yang paling efektif untuk membandingkan peringkat 10 skill paling dicari dengan label panjang?",
         options: [
-          "Horizontal bar chart",
-          "Pie chart 10 irisan",
           "Radar chart",
+          "Pie chart 10 irisan",
+          "Horizontal bar chart",
           "Scatter plot acak",
         ],
-        correctIndex: 0,
+        correctIndex: 2,
         explanation:
           "Horizontal bar chart mudah dibaca dari atas ke bawah, menjaga label teks tetap lurus, dan memudahkan perbandingan panjang batang.",
       },
@@ -899,12 +1004,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Kapan line chart lebih tepat daripada bar chart?",
         options: [
-          "Saat membandingkan nama kota tanpa urutan waktu",
           "Saat menunjukkan perubahan tren metrik dari waktu ke waktu secara berkesinambungan",
+          "Saat membandingkan nama kota tanpa urutan waktu",
           "Saat hanya memiliki 2 kategori statis",
           "Saat menampilkan daftar tautan teks",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "Garis menyambung secara alami menonjolkan arah naik-turun tren sepanjang rentang waktu.",
       },
@@ -920,11 +1025,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Pada pendekatan mobile-first Tailwind CSS, apa arti class 'grid-cols-1 lg:grid-cols-3'?",
         options: [
           "3 kolom di HP dan 1 kolom di desktop",
-          "1 kolom secara default (termasuk HP), lalu berubah menjadi 3 kolom mulai breakpoint lg ke atas",
-          "Selalu 4 kolom di semua layar",
           "Menyembunyikan grid di layar besar",
+          "Selalu 4 kolom di semua layar",
+          "1 kolom secara default (termasuk HP), lalu berubah menjadi 3 kolom mulai breakpoint lg ke atas",
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation:
           "Utility tanpa prefix berlaku untuk semua ukuran layar mulai mobile, sementara prefix lg: aktif pada lebar layar besar ke atas.",
       },
@@ -932,8 +1037,13 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "tw-2",
         prompt:
           "Utility mana yang paling tepat untuk memberi jarak merata antar elemen di dalam flex/grid container tanpa margin manual tiap anak?",
-        options: ["gap-4", "z-40", "opacity-50", "truncate"],
-        correctIndex: 0,
+        options: [
+          "opacity-50",
+          "z-40",
+          "gap-4",
+          "truncate",
+        ],
+        correctIndex: 2,
         explanation:
           "gap-* mengatur jarak antar item flex/grid secara konsisten tanpa meninggalkan margin berlebih di tepi container.",
       },
@@ -941,7 +1051,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "tw-3",
         prompt:
           "State variant mana yang menampilkan garis fokus hanya saat pengguna bernavigasi memakai keyboard (bukan klik mouse biasa)?",
-        options: ["hover:", "focus-visible:", "active:", "first:"],
+        options: [
+          "hover:",
+          "focus-visible:",
+          "active:",
+          "first:",
+        ],
         correctIndex: 1,
         explanation:
           "focus-visible: menjaga aksesibilitas keyboard tetap jelas tanpa memunculkan ring fokus mengganggu saat klik mouse.",
@@ -957,12 +1072,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Apa tujuan utama membuat low-fidelity wireframe sebelum mendesain warna dan tipografi detail?",
         options: [
-          "Memilih kombinasi gradien paling mencolok",
           "Memvalidasi alur pengguna, struktur informasi, dan tata letak dengan cepat dan murah",
+          "Memilih kombinasi gradien paling mencolok",
           "Menulis kode backend API",
           "Menggantikan pengujian usability",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "Low-fidelity wireframe memungkinkan iterasi struktur dan alur layar secara cepat sebelum menghabiskan waktu di detail visual.",
       },
@@ -971,12 +1086,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Mengapa wireframe sebaiknya memakai teks contoh realistis daripada 'Lorem ipsum' untuk label tombol dan heading utama?",
         options: [
-          "Agar panjang teks dan kejelasan alur navigasi bisa diuji sejak awal",
+          "Karena tidak boleh ada teks sama sekali di wireframe",
           "Karena Figma menolak teks Latin",
           "Agar file desain berukuran lebih kecil",
-          "Karena tidak boleh ada teks sama sekali di wireframe",
+          "Agar panjang teks dan kejelasan alur navigasi bisa diuji sejak awal",
         ],
-        correctIndex: 0,
+        correctIndex: 3,
         explanation:
           "Copy realistis langsung mengungkap label yang membingungkan atau teks yang terlalu panjang untuk tata letak layar.",
       },
@@ -986,11 +1101,11 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
           "Apa yang perlu dipetakan selain kondisi normal (happy path) pada wireframe alur aplikasi?",
         options: [
           "Hanya halaman login saja",
-          "Empty state, loading state, dan error state saat data kosong atau gagal dimuat",
           "Kode warna hex tiap ikon",
+          "Empty state, loading state, dan error state saat data kosong atau gagal dimuat",
           "Nama server database",
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation:
           "Memetakan kondisi kosong, memuat, dan error mencegah kebuntuan UX saat aplikasi dipakai pada skenario nyata.",
       },
@@ -1004,7 +1119,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         id: "api-test-1",
         prompt:
           "Saat menguji endpoint yang mewajibkan login tanpa menyertakan token autentikasi, status HTTP mana yang seharusnya dikembalikan?",
-        options: ["200 OK", "401 Unauthorized", "204 No Content", "301 Moved Permanently"],
+        options: [
+          "200 OK",
+          "401 Unauthorized",
+          "204 No Content",
+          "301 Moved Permanently",
+        ],
         correctIndex: 1,
         explanation:
           "401 Unauthorized menandakan request ditolak karena kredensial autentikasi tidak ada atau tidak valid.",
@@ -1014,12 +1134,12 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Selain memeriksa status code 200, hal apa lagi yang wajib diverifikasi pada respons API?",
         options: [
-          "Warna latar Postman",
           "Struktur skema JSON, tipe data field, dan nilai bisnis yang diharapkan",
+          "Warna latar Postman",
           "Kecepatan ketik tester",
           "Jumlah tab browser yang terbuka",
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation:
           "Endpoint bisa mengembalikan 200 dengan payload rusak atau field hilang; verifikasi kontrak respons memastikan integrasi tetap aman.",
       },
@@ -1028,14 +1148,782 @@ export const SKILL_QUIZZES: Record<string, SkillQuiz> = {
         prompt:
           "Apa yang dimaksud dengan negative test case pada API testing?",
         options: [
-          "Menguji dengan input tidak valid, field wajib kosong, atau ukuran file melebihi batas untuk memastikan server menolak dengan aman",
+          "Hanya mengirim angka negatif pada semua parameter",
           "Menguji endpoint pada malam hari",
           "Menghapus seluruh unit test",
-          "Hanya mengirim angka negatif pada semua parameter",
+          "Menguji dengan input tidak valid, field wajib kosong, atau ukuran file melebihi batas untuk memastikan server menolak dengan aman",
+        ],
+        correctIndex: 3,
+        explanation:
+          "Negative testing memastikan API menangani input salah dengan kode 4xx yang jelas, bukan crash 500 atau menyimpan data korup.",
+      },
+    ],
+  },
+  communication: {
+    skillId: "communication",
+    skillName: "Komunikasi & Presentasi",
+    questions: [
+      {
+        id: "comm-1",
+        prompt:
+          "Saat mempresentasikan temuan analisis data kepada pimpinan non-teknis, urutan penyampaian mana yang paling efektif?",
+        options: [
+          "Langsung membacakan seluruh kode SQL baris demi baris",
+          "Menampilkan seluruh tabel mentah tanpa grafik",
+          "Mulai dari kesimpulan bisnis dan rekomendasi aksi, lalu dukung dengan data ringkas",
+          "Menyimpan kesimpulan utama hingga menit terakhir sesi tanya jawab",
+        ],
+        correctIndex: 2,
+        explanation:
+          "Pimpinan membutuhkan insight dan dampak bisnis lebih dulu (pyramid principle) sebelum masuk ke detail teknis pendukung.",
+      },
+      {
+        id: "comm-2",
+        prompt:
+          "Apa tujuan utama menulis ringkasan singkat (tindak lanjut) setelah rapat lintas tim?",
+        options: [
+          "Menambah jumlah email harian",
+          "Menyelaraskan keputusan, penanggung jawab, dan tenggat agar tidak terjadi salah paham",
+          "Menggantikan dokumentasi produk sepenuhnya",
+          "Menyembunyikan perubahan jadwal",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Rekap tertulis memastikan seluruh peserta memiliki pemahaman yang sama tentang keputusan dan action item berikutnya.",
+      },
+      {
+        id: "comm-3",
+        prompt:
+          "Saat terjadi kendala yang berisiko menunda tenggat proyek, bagaimana cara komunikasi yang paling profesional?",
+        options: [
+          "Segera laporkan dampak, penyebab singkat, dan opsi solusi atau penyesuaian rencana",
+          "Menunggu sampai hari tenggat tiba baru memberi tahu",
+          "Menyalahkan tim lain di kanal publik",
+          "Mengabaikan pesan stakeholder sampai masalah selesai",
         ],
         correctIndex: 0,
         explanation:
-          "Negative testing memastikan API menangani input salah dengan kode 4xx yang jelas, bukan crash 500 atau menyimpan data korup.",
+          "Komunikasi risiko yang dini dan berorientasi solusi memberi ruang bagi tim untuk mengambil keputusan mitigasi tepat waktu.",
+      },
+    ],
+  },
+  "stakeholder-mgmt": {
+    skillId: "stakeholder-mgmt",
+    skillName: "Stakeholder Management",
+    questions: [
+      {
+        id: "sm-1",
+        prompt:
+          "Mengapa pemetaan stakeholder (pengaruh vs kepentingan) penting sebelum memulai proyek baru?",
+        options: [
+          "Untuk menentukan siapa yang harus diundang makan siang",
+          "Untuk menggantikan perencanaan anggaran",
+          "Untuk menghilangkan rapat koordinasi",
+          "Untuk menyesuaikan frekuensi pembaruan dan tingkat keterlibatan tiap pihak sesuai kebutuhannya",
+        ],
+        correctIndex: 3,
+        explanation:
+          "Stakeholder dengan pengaruh dan kepentingan tinggi perlu dilibatkan lebih erat dalam keputusan penting dibanding pihak yang hanya butuh informasi berkala.",
+      },
+      {
+        id: "sm-2",
+        prompt:
+          "Dua divisi meminta fitur prioritas yang saling bertentangan sementara kapasitas tim terbatas. Langkah terbaik adalah?",
+        options: [
+          "Menyetujui keduanya tanpa mengubah jadwal",
+          "Memilih permintaan dari pihak yang paling keras berbicara",
+          "Memfasilitasi diskusi berbasis data dampak bisnis dan menyepakati trade-off bersama",
+          "Menunda keputusan tanpa batas waktu",
+        ],
+        correctIndex: 2,
+        explanation:
+          "Keputusan prioritas yang transparan dan berbasis metrik membantu meredam konflik sekaligus menjaga kepercayaan lintas divisi.",
+      },
+      {
+        id: "sm-3",
+        prompt:
+          "Kapan waktu terbaik untuk menyepakati ekspektasi ukuran keberhasilan (success metrics) bersama stakeholder?",
+        options: [
+          "Setelah fitur selesai dirilis",
+          "Sebelum pengerjaan dimulai agar arah evaluasi proyek selaras sejak awal",
+          "Hanya jika proyek gagal",
+          "Saat evaluasi tahunan perusahaan",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Menyelaraskan KPI di awal mencegah perbedaan tafsir saat menilai hasil proyek di akhir sprint atau kuartal.",
+      },
+    ],
+  },
+  collaboration: {
+    skillId: "collaboration",
+    skillName: "Kolaborasi Tim",
+    questions: [
+      {
+        id: "collab-1",
+        prompt:
+          "Apa ciri umpan balik (feedback) yang konstruktif saat melakukan code review atau tinjauan desain?",
+        options: [
+          "Spesifik pada hasil kerja, berbasis alasan objektif, dan menawarkan saran perbaikan",
+          "Menyerang kemampuan pribadi rekan kerja",
+          "Hanya menulis komentar 'kurang bagus' tanpa penjelasan",
+          "Menyetujui semua perubahan tanpa dibaca",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Feedback yang fokus pada artefak kerja (bukan individu) mempercepat perbaikan kualitas sekaligus menjaga keamanan psikologis tim.",
+      },
+      {
+        id: "collab-2",
+        prompt:
+          "Mengapa handoff yang jelas antara Desainer, Engineer, dan QA sangat penting?",
+        options: [
+          "Agar setiap peran tidak perlu saling berkomunikasi",
+          "Agar pengujian bisa dilewati",
+          "Agar jumlah dokumen bertambah banyak",
+          "Agar aturan perilaku, edge case, dan kriteria selesai dipahami sama sejak awal pengerjaan",
+        ],
+        correctIndex: 3,
+        explanation:
+          "Handoff yang lengkap mengurangi revisi berulang di akhir sprint karena edge case sudah diantisipasi bersama.",
+      },
+      {
+        id: "collab-3",
+        prompt:
+          "Ketika muncul blocker dari tim lain yang menghambat tugasmu, tindakan kolaboratif apa yang paling tepat?",
+        options: [
+          "Diam menunggu sampai blocker hilang sendiri",
+          "Langsung mengganti kontrak API tanpa pemberitahuan",
+          "Menjelaskan konteks blocker secara spesifik, menawarkan alternatif jika ada, dan menyepakati jadwal lanjutan",
+          "Menutup tiket sebagai selesai",
+        ],
+        correctIndex: 2,
+        explanation:
+          "Komunikasi blocker yang jelas dan sopan membantu tim terkait memprioritaskan bantuan lebih cepat.",
+      },
+    ],
+  },
+  roadmapping: {
+    skillId: "roadmapping",
+    skillName: "Product Roadmapping",
+    questions: [
+      {
+        id: "rm-1",
+        prompt:
+          "Apa perbedaan utama roadmap berbasis outcome (Now/Next/Later) dibanding daftar fitur dengan tanggal kaku?",
+        options: [
+          "Roadmap berbasis outcome tidak memiliki prioritas",
+          "Roadmap berbasis outcome berfokus pada masalah dan tujuan yang ingin dicapai, bukan sekadar daftar output",
+          "Daftar fitur kaku selalu kebal terhadap perubahan pasar",
+          "Keduanya tidak berbeda sama sekali",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Menekankan outcome memberi fleksibilitas bagi tim untuk memilih solusi terbaik saat informasi baru muncul di perjalanan.",
+      },
+      {
+        id: "rm-2",
+        prompt:
+          "Dalam kerangka prioritas RICE (Reach, Impact, Confidence, Effort), bagaimana Effort memengaruhi skor akhir?",
+        options: [
+          "Effort menjadi pembagi sehingga inisiatif berdampak tinggi dengan usaha lebih kecil mendapat prioritas lebih tinggi",
+          "Effort yang makin besar menaikkan skor",
+          "Effort selalu diabaikan dalam perhitungan",
+          "Effort hanya dihitung untuk tim pemasaran",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Skor RICE = (Reach x Impact x Confidence) / Effort, sehingga usaha yang lebih efisien meningkatkan nilai prioritas.",
+      },
+      {
+        id: "rm-3",
+        prompt:
+          "Mengapa roadmap produk perlu ditinjau ulang secara berkala (misalnya tiap kuartal)?",
+        options: [
+          "Karena tim engineering tidak suka dokumentasi",
+          "Karena warna slide harus selalu diganti",
+          "Agar rencana sebelumnya tidak pernah dijalankan",
+          "Karena data pengguna, kebutuhan bisnis, dan temuan teknis terus berubah",
+        ],
+        correctIndex: 3,
+        explanation:
+          "Roadmap adalah alat komunikasi hidup yang harus beradaptasi berdasarkan bukti terbaru dari produk dan pengguna.",
+      },
+    ],
+  },
+  aws: {
+    skillId: "aws",
+    skillName: "AWS",
+    questions: [
+      {
+        id: "aws-1",
+        prompt:
+          "Layanan AWS mana yang dirancang khusus sebagai penyimpanan objek (object storage) untuk file statis, gambar, dan backup?",
+        options: [
+          "Amazon EC2",
+          "Amazon RDS",
+          "Amazon S3",
+          "AWS Lambda",
+        ],
+        correctIndex: 2,
+        explanation:
+          "Amazon S3 (Simple Storage Service) menyimpan file dalam bucket dengan daya tahan tinggi untuk aset statis, log, maupun cadangan data.",
+      },
+      {
+        id: "aws-2",
+        prompt:
+          "Prinsip keamanan utama saat mengatur hak akses IAM (Identity and Access Management) di AWS adalah?",
+        options: [
+          "Memberikan AdministratorAccess ke semua layanan agar mudah",
+          "Least privilege: hanya beri izin minimum yang dibutuhkan untuk menjalankan tugas",
+          "Membagikan satu access key root ke seluruh tim",
+          "Menonaktifkan autentikasi multi-faktor",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Least privilege membatasi dampak kerusakan apabila satu kredensial atau layanan mengalami kebocoran.",
+      },
+      {
+        id: "aws-3",
+        prompt:
+          "Layanan AWS mana yang menjalankan kode tanpa perlu mengelola server (serverless compute) berdasarkan pemicu event?",
+        options: [
+          "AWS Lambda",
+          "Amazon EBS",
+          "Amazon VPC",
+          "AWS IAM",
+        ],
+        correctIndex: 0,
+        explanation:
+          "AWS Lambda secara otomatis mengelola infrastruktur dan skala eksekusi fungsi saat dipicu HTTP request, antrean, atau jadwal.",
+      },
+    ],
+  },
+  docker: {
+    skillId: "docker",
+    skillName: "Docker",
+    questions: [
+      {
+        id: "docker-1",
+        prompt:
+          "Apa fungsi utama Dockerfile dalam pengembangan aplikasi modern?",
+        options: [
+          "Menyimpan data transaksi produksi",
+          "Menulis unit test antarmuka pengguna",
+          "Menggantikan sistem operasi host sepenuhnya",
+          "Mendefinisikan langkah membangun image container secara konsisten dan dapat direproduksi",
+        ],
+        correctIndex: 3,
+        explanation:
+          "Dockerfile memastikan dependensi, runtime, dan konfigurasi aplikasi berjalan seragam di komputer developer maupun server.",
+      },
+      {
+        id: "docker-2",
+        prompt:
+          "Mengapa multi-stage build disarankan pada Dockerfile untuk aplikasi produksi?",
+        options: [
+          "Agar semua rahasia otomatis tertulis ke image",
+          "Agar container tidak perlu jaringan",
+          "Agar ukuran image akhir jauh lebih kecil dan tidak membawa alat build yang tidak diperlukan",
+          "Agar image hanya bisa dijalankan sekali",
+        ],
+        correctIndex: 2,
+        explanation:
+          "Multi-stage build memisahkan tahap kompilasi dan runtime sehingga image produksi lebih ringan, cepat ditarik, dan lebih aman.",
+      },
+      {
+        id: "docker-3",
+        prompt:
+          "Apa fungsi utama file .dockerignore?",
+        options: [
+          "Menghapus container lama otomatis",
+          "Mencegah file besar atau sensitif (seperti node_modules dan .env) ikut terkirim ke build context Docker",
+          "Mengaktifkan port HTTPS pada server",
+          "Menambah jumlah CPU container",
+        ],
+        correctIndex: 1,
+        explanation:
+          ".dockerignore mempercepat build dan mencegah kebocoran file lokal sensitif seperti .env ke dalam image container.",
+      },
+    ],
+  },
+  "system-design": {
+    skillId: "system-design",
+    skillName: "System Design",
+    questions: [
+      {
+        id: "sd-1",
+        prompt:
+          "Apa perbedaan utama antara horizontal scaling dan vertical scaling?",
+        options: [
+          "Horizontal menambah jumlah mesin/instance, sedangkan vertical meningkatkan kapasitas CPU/RAM pada satu mesin",
+          "Vertical selalu gratis dan tanpa batas",
+          "Horizontal hanya berlaku untuk database lokal",
+          "Keduanya berarti menambah ukuran hard disk",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Horizontal scaling meningkatkan kapasitas dan ketahanan terhadap gangguan dengan membagi beban ke banyak instance.",
+      },
+      {
+        id: "sd-2",
+        prompt:
+          "Kapan penggunaan cache (seperti Redis) paling memberi dampak besar pada kinerja API?",
+        options: [
+          "Untuk data yang sangat jarang dibaca tetapi terus berubah tiap milidetik",
+          "Untuk memperlambat autentikasi pengguna",
+          "Untuk menggantikan seluruh database utama permanen",
+          "Untuk data yang sering dibaca ulang dan relatif jarang berubah (read-heavy)",
+        ],
+        correctIndex: 3,
+        explanation:
+          "Caching memangkas latensi dan beban query database secara drastis pada pola trafik baca berulang.",
+      },
+      {
+        id: "sd-3",
+        prompt:
+          "Apa fungsi message queue (seperti RabbitMQ atau Kafka) dalam arsitektur aplikasi?",
+        options: [
+          "Menyimpan gambar profil berukuran besar",
+          "Menggantikan stylesheet CSS",
+          "Memproses tugas lambat secara asinkron agar API utama tetap cepat merespons pengguna",
+          "Mengenkripsi koneksi HTTPS di browser",
+        ],
+        correctIndex: 2,
+        explanation:
+          "Queue memisahkan layanan pengirim dan pemroses (decoupling), menahan lonjakan trafik, dan mendukung retry otomatis saat tugas gagal.",
+      },
+    ],
+  },
+  go: {
+    skillId: "go",
+    skillName: "Go (Golang)",
+    questions: [
+      {
+        id: "go-1",
+        prompt:
+          "Apa keunggulan utama goroutine dibanding OS thread tradisional pada bahasa Go?",
+        options: [
+          "Hanya dapat menjalankan satu fungsi dalam satu waktu",
+          "Memiliki stack kecil dan dijadwalkan ringan oleh runtime Go sehingga ribuan tugas konkuren berjalan efisien",
+          "Menghapus kebutuhan penanganan error",
+          "Otomatis membuat tampilan antarmuka web",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Goroutine jauh lebih hemat memori dan cepat dibuat/di-switch dibanding thread sistem operasi.",
+      },
+      {
+        id: "go-2",
+        prompt:
+          "Bagaimana idiom standar penanganan error di bahasa Go?",
+        options: [
+          "Mengembalikan nilai error sebagai return value eksplisit dan memeriksanya (if err != nil)",
+          "Menggunakan try/catch untuk setiap baris kode",
+          "Mengabaikan seluruh error runtime",
+          "Menghentikan program memakai panic untuk setiap kesalahan input pengguna",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Go mendorong error handling eksplisit dan jelas sehingga alur kegagalan mudah ditelusuri tanpa exception tersembunyi.",
+      },
+      {
+        id: "go-3",
+        prompt:
+          "Apa kegunaan kata kunci defer di dalam sebuah fungsi Go?",
+        options: [
+          "Mengubah variabel lokal menjadi global",
+          "Menjalankan kode di server lain",
+          "Menghapus tipe data struct",
+          "Menunda eksekusi suatu pernyataan (misalnya menutup koneksi/file) hingga fungsi selesai berjalan",
+        ],
+        correctIndex: 3,
+        explanation:
+          "defer menjamin pembersihan resource seperti resp.Body.Close() tetap dijalankan sebelum fungsi kembali, termasuk saat terjadi error.",
+      },
+    ],
+  },
+  cicd: {
+    skillId: "cicd",
+    skillName: "CI/CD",
+    questions: [
+      {
+        id: "cicd-1",
+        prompt:
+          "Apa tujuan utama tahap Continuous Integration (CI) setiap kali ada Pull Request baru?",
+        options: [
+          "Otomatis menghapus branch utama",
+          "Mengganti seluruh server produksi secara manual",
+          "Menjalankan lint, typecheck, build, dan tes otomatis untuk mendeteksi bug sedini mungkin sebelum merge",
+          "Menulis dokumentasi produk tanpa review",
+        ],
+        correctIndex: 2,
+        explanation:
+          "CI menjaga kualitas cabang utama tetap stabil dengan memverifikasi setiap perubahan secara otomatis.",
+      },
+      {
+        id: "cicd-2",
+        prompt:
+          "Mengapa kredensial deploy harus disimpan di secrets manager CI (misalnya GitHub Actions Secrets)?",
+        options: [
+          "Agar bisa dibaca publik di README",
+          "Agar nilainya tidak tertulis di file repositori dan otomatis disensor dari log workflow",
+          "Agar build berjalan tanpa koneksi internet",
+          "Karena file YAML tidak mendukung teks",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Secrets manager melindungi token dan kunci layanan produksi dari kebocoran lewat riwayat Git maupun log CI.",
+      },
+      {
+        id: "cicd-3",
+        prompt:
+          "Apa manfaat strategi rollback cepat pada pipeline Continuous Deployment (CD)?",
+        options: [
+          "Memulihkan aplikasi ke rilis stabil sebelumnya dalam hitungan menit bila rilis baru memicu gangguan",
+          "Menghilangkan kebutuhan pengujian lokal",
+          "Mencegah pengguna memperbarui browser",
+          "Menghapus seluruh data pelanggan",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Kemampuan rollback memangkas waktu pemulihan layanan (MTTR) ketika bug lolos ke produksi.",
+      },
+    ],
+  },
+  java: {
+    skillId: "java",
+    skillName: "Java",
+    questions: [
+      {
+        id: "java-1",
+        prompt:
+          "Apa peran Java Virtual Machine (JVM) dalam menjalankan aplikasi Java?",
+        options: [
+          "Mengompilasi HTML menjadi CSS",
+          "Menggantikan protokol HTTP",
+          "Menyimpan tabel database relasional",
+          "Menjalankan bytecode Java di berbagai sistem operasi serta mengelola memori (garbage collection)",
+        ],
+        correctIndex: 3,
+        explanation:
+          "JVM memungkinkan bytecode Java berjalan lintas platform (write once, run anywhere) dan mengotomatisasi pengelolaan memori.",
+      },
+      {
+        id: "java-2",
+        prompt:
+          "Di Java, apa perbedaan mendasar antara operator == dan method .equals() saat membandingkan dua objek String?",
+        options: [
+          "Keduanya selalu identik untuk semua String",
+          "== membandingkan panjang teks, sedangkan .equals() selalu bernilai false",
+          "== membandingkan referensi objek di memori, sedangkan .equals() membandingkan isi karakter teksnya",
+          ".equals() hanya bekerja pada angka integer",
+        ],
+        correctIndex: 2,
+        explanation:
+          "Dua String berisi teks sama bisa berada di lokasi memori berbeda sehingga == bernilai false; selalu gunakan .equals() untuk perbandingan konten.",
+      },
+      {
+        id: "java-3",
+        prompt:
+          "Apa manfaat mendefinisikan dependency melalui interface (misalnya UserRepository) dibanding class konkret langsung?",
+        options: [
+          "Membuat file kompilasi tidak memerlukan compiler",
+          "Memudahkan penggantian implementasi dan penulisan unit test dengan mock/stub",
+          "Menghilangkan kebutuhan tipe data",
+          "Menghapus seluruh exception di aplikasi",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Loose coupling lewat interface mendukung dependency injection serta pengujian terisolasi yang jauh lebih mudah dipelihara.",
+      },
+    ],
+  },
+  prototyping: {
+    skillId: "prototyping",
+    skillName: "Prototyping",
+    questions: [
+      {
+        id: "proto-1",
+        prompt:
+          "Apa tujuan utama membuat prototipe interaktif sebelum fitur diserahkan ke tahap engineering?",
+        options: [
+          "Menguji alur interaksi nyata ke pengguna agar masalah UX ditemukan sebelum biaya pengembangan membengkak",
+          "Menggantikan kode produksi sepenuhnya",
+          "Menghindari penulisan spesifikasi teknis",
+          "Menguji performa server database",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Memperbaiki alur di tahap prototipe jauh lebih cepat dan murah dibanding merombak fitur yang sudah selesai dikodekan.",
+      },
+      {
+        id: "proto-2",
+        prompt:
+          "Kapan low-fidelity clickable prototype lebih tepat dipakai dibanding high-fidelity prototype?",
+        options: [
+          "Saat memeriksa ketajaman ikon SVG",
+          "Saat melakukan pengujian aksesibilitas kontras warna akhir",
+          "Saat mempresentasikan tampilan akhir ke media publik",
+          "Saat masih mengeksplorasi struktur alur utama dan ingin feedback jujur tanpa terdistraksi warna visual",
+        ],
+        correctIndex: 3,
+        explanation:
+          "Tampilan sederhana menjaga fokus penguji pada alur dan kegunaan fitur, bukan preferensi warna semata.",
+      },
+      {
+        id: "proto-3",
+        prompt:
+          "Mengapa penting menyertakan state loading, kosong, dan error pada prototipe aplikasi?",
+        options: [
+          "Karena browser tidak bisa merender halaman kosong",
+          "Agar jumlah frame terlihat lebih banyak",
+          "Karena skenario tersebut sering dialami pengguna nyata dan menentukan apakah antarmuka terasa membingungkan",
+          "Hanya untuk kebutuhan poster presentasi",
+        ],
+        correctIndex: 2,
+        explanation:
+          "Pengalaman pengguna sesungguhnya sangat ditentukan oleh bagaimana produk merespons kondisi di luar jalur ideal.",
+      },
+    ],
+  },
+  "ab-testing": {
+    skillId: "ab-testing",
+    skillName: "A/B Testing",
+    questions: [
+      {
+        id: "ab-1",
+        prompt:
+          "Mengapa pembagian pengguna ke grup kontrol (A) dan varian (B) harus dilakukan secara acak?",
+        options: [
+          "Agar grup B selalu menang",
+          "Agar kedua grup sebanding sehingga perbedaan hasil benar-benar disebabkan perubahan varian, bukan bias sampel",
+          "Agar ukuran sampel tidak perlu dihitung",
+          "Agar eksperimen selesai dalam satu menit",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Randomisasi mencegah faktor pengganggu (confounding bias) seperti waktu kunjungan atau segmen pengguna tertentu.",
+      },
+      {
+        id: "ab-2",
+        prompt:
+          "Apa risiko menghentikan A/B test terlalu cepat saat baru melihat p-value < 0.05 pada hari pertama (peeking problem)?",
+        options: [
+          "Tingkat positif palsu (false positive) melonjak tinggi sehingga keputusan diambil dari fluktuasi acak",
+          "Halaman web menjadi lebih lambat",
+          "Pengguna tidak bisa login",
+          "Tidak ada risiko sama sekali",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Eksperimen harus dijalankan sampai mencapai ukuran sampel dan durasi siklus penuh yang ditetapkan di awal.",
+      },
+      {
+        id: "ab-3",
+        prompt:
+          "Apa peran guardrail metric dalam sebuah A/B test (misalnya saat menguji tombol checkout baru)?",
+        options: [
+          "Menentukan warna latar tombol",
+          "Menggantikan tujuan utama eksperimen",
+          "Menyembunyikan hasil negatif",
+          "Memastikan kenaikan metrik utama tidak mengorbankan metrik kritis lain seperti tingkat error atau retensi",
+        ],
+        correctIndex: 3,
+        explanation:
+          "Guardrail metric melindungi bisnis dari efek samping tak diinginkan meskipun metrik konversi utama tampak meningkat.",
+      },
+    ],
+  },
+  "go-to-market": {
+    skillId: "go-to-market",
+    skillName: "Go-to-Market",
+    questions: [
+      {
+        id: "gtm-1",
+        prompt:
+          "Apa komponen inti dari strategi Go-to-Market (GTM) saat meluncurkan fitur atau produk baru?",
+        options: [
+          "Menyalin iklan kompetitor tanpa riset",
+          "Hanya memilih font untuk slide peluncuran",
+          "Target segmen pengguna, proposisi nilai, saluran distribusi/pesan, serta metrik keberhasilan peluncuran",
+          "Menunggu komplain pengguna setelah rilis",
+        ],
+        correctIndex: 2,
+        explanation:
+          "Rencana GTM menyatukan tim produk, pemasaran, dan dukungan pelanggan agar peluncuran menjangkau pengguna tepat sasaran.",
+      },
+      {
+        id: "gtm-2",
+        prompt:
+          "Mengapa banyak tim memilih peluncuran bertahap (phased rollout / beta) sebelum membuka fitur untuk 100% pengguna?",
+        options: [
+          "Agar pengguna lama tidak pernah memakai fitur baru",
+          "Untuk memvalidasi performa, menangkap bug kritis, dan menyempurnakan pesan pada kelompok pengguna kecil lebih dulu",
+          "Karena fitur belum punya nama",
+          "Untuk memperlambat pengumpulan umpan balik",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Peluncuran bertahap meminimalkan risiko gangguan berskala besar sambil mempercepat pembelajaran nyata.",
+      },
+      {
+        id: "gtm-3",
+        prompt:
+          "Apa manfaat menyelaraskan pesan fitur dengan tim Customer Support sebelum peluncuran?",
+        options: [
+          "Agar tim support siap menjawab pertanyaan umum dan memantau masalah awal secara cepat",
+          "Agar tim produk tidak perlu membaca tiket dukungan",
+          "Agar fitur tidak membutuhkan dokumentasi",
+          "Agar semua bug otomatis terperbaiki",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Kesiapan tim dukungan pelanggan memastikan pengalaman pengguna mulus sejak hari pertama fitur dirilis.",
+      },
+    ],
+  },
+  "prd-writing": {
+    skillId: "prd-writing",
+    skillName: "PRD & Product Specs",
+    questions: [
+      {
+        id: "prd-1",
+        prompt:
+          "Bagian terpenting apa yang harus jelas di bagian awal sebuah Product Requirements Document (PRD)?",
+        options: [
+          "Daftar warna HEX dari seluruh tombol",
+          "Daftar nama seluruh karyawan perusahaan",
+          "Implementasi kode backend lengkap",
+          "Latar belakang masalah pengguna, tujuan yang terukur, dan ruang lingkup (in-scope vs out-of-scope)",
+        ],
+        correctIndex: 3,
+        explanation:
+          "PRD yang kuat menyelaraskan seluruh tim pada 'mengapa' kita membangun fitur dan batasan yang dikerjakan.",
+      },
+      {
+        id: "prd-2",
+        prompt:
+          "Mengapa menuliskan bagian non-goals / out-of-scope sangat membantu dalam PRD?",
+        options: [
+          "Agar PRD terlihat lebih pendek tanpa arah",
+          "Untuk menyembunyikan fitur dari desainer",
+          "Untuk mencegah scope creep dan menjaga ekspektasi tim serta stakeholder tetap realistis",
+          "Untuk membatalkan seluruh proyek",
+        ],
+        correctIndex: 2,
+        explanation:
+          "Batas ruang lingkup yang eksplisit membantu tim tetap fokus menyelesaikan target utama tepat waktu.",
+      },
+      {
+        id: "prd-3",
+        prompt:
+          "Bagaimana bentuk acceptance criteria yang mudah diuji oleh tim Engineering dan QA?",
+        options: [
+          "Kalimat umum seperti 'aplikasi harus cepat dan bagus'",
+          "Pernyataan perilaku spesifik dan terukur (misalnya format Given-When-Then beserta kondisi gagalnya)",
+          "Satu kata sifat saja",
+          "Catatan rapat yang belum disimpulkan",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Kriteria penerimaan yang terukur menghilangkan ambiguitas antara ekspektasi produk, implementasi, dan pengujian QA.",
+      },
+    ],
+  },
+  "product-discovery": {
+    skillId: "product-discovery",
+    skillName: "Product Discovery",
+    questions: [
+      {
+        id: "pdisc-1",
+        prompt:
+          "Apa tujuan utama fase Product Discovery sebelum masuk ke tahap delivery (pembangunan fitur)?",
+        options: [
+          "Memvalidasi apakah masalahnya nyata dan apakah solusi yang dirancang bernilai, dapat dipakai, dan layak dibangun",
+          "Menulis kode sebanyak mungkin tanpa riset",
+          "Membuat kontrak vendor tahunan",
+          "Menaikkan jumlah tiket di Jira",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Discovery mengurangi risiko membangun fitur yang ternyata tidak dibutuhkan atau tidak memecahkan masalah pengguna.",
+      },
+      {
+        id: "pdisc-2",
+        prompt:
+          "Dalam wawancara pengguna saat discovery, pertanyaan mana yang paling kecil risikonya menghasilkan bias?",
+        options: [
+          "'Apakah Anda suka ide fitur baru kami ini?'",
+          "'Bukankah alur ini sudah sangat mudah?'",
+          "'Maukah Anda membayar untuk aplikasi ini nanti?'",
+          "'Ceritakan terakhir kali Anda menghadapi masalah ini dan bagaimana Anda mengatasinya?'",
+        ],
+        correctIndex: 3,
+        explanation:
+          "Menanyakan pengalaman nyata di masa lalu menghasilkan bukti perilaku yang jauh lebih jujur dibanding pertanyaan hipotesis (The Mom Test).",
+      },
+      {
+        id: "pdisc-3",
+        prompt:
+          "Apa yang dimaksud dengan Opportunity Solution Tree (OST)?",
+        options: [
+          "Bagan organisasi HRD",
+          "Struktur folder kode frontend",
+          "Kerangka visual yang menghubungkan outcome bisnis, peluang/masalah pengguna, ide solusi, dan eksperimen uji",
+          "Daftar harga paket berlangganan",
+        ],
+        correctIndex: 2,
+        explanation:
+          "OST membantu tim tetap terhubung dari masalah pengguna ke eksperimen paling ringan sebelum berkomitmen membangun solusi besar.",
+      },
+    ],
+  },
+  "design-system": {
+    skillId: "design-system",
+    skillName: "Design System",
+    questions: [
+      {
+        id: "ds-1",
+        prompt:
+          "Apa manfaat utama memakai semantic design token (misalnya --color-danger) dibanding menulis kode hex langsung di tiap komponen?",
+        options: [
+          "Membuat file CSS menjadi tidak terbaca",
+          "Menjaga konsistensi visual dan memudahkan pembaruan tema (seperti dark mode) dari satu tempat terpusat",
+          "Menghilangkan kebutuhan kontras warna",
+          "Memaksa semua tombol memiliki ukuran sama",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Semantic token memberi makna fungsi pada warna/jarak sehingga perubahan sistem dapat diterapkan serempak tanpa menyunting tiap halaman.",
+      },
+      {
+        id: "ds-2",
+        prompt:
+          "Selain spesifikasi visual ukuran dan warna, apa yang wajib terdokumentasi pada sebuah komponen tombol di Design System?",
+        options: [
+          "Semua state interaksi: default, hover, focus-visible, active, disabled, dan panduan aksesibilitasnya",
+          "Hanya gambar tombol default saja",
+          "Nama komputer pembuat komponen",
+          "Daftar semua URL halaman pemasaran",
+        ],
+        correctIndex: 0,
+        explanation:
+          "State interaksi lengkap dan aturan aksesibilitas memastikan implementasi desainer dan engineer tetap konsisten di semua situasi.",
+      },
+      {
+        id: "ds-3",
+        prompt:
+          "Kapan sebuah pola UI layak dijadikan komponen bersama di dalam Design System?",
+        options: [
+          "Ketika tidak ada engineer yang setuju",
+          "Setiap kali membuat satu elemen hiasan sekali pakai",
+          "Hanya setelah aplikasi tidak lagi dikembangkan",
+          "Saat pola tersebut dipakai berulang di beberapa layar/alur dan memiliki perilaku serta peran yang seragam",
+        ],
+        correctIndex: 3,
+        explanation:
+          "Mempromosikan pola yang terbukti dipakai ulang mencegah over-engineering sekaligus menjaga konsistensi sistem.",
       },
     ],
   },

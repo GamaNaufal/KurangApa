@@ -39,6 +39,7 @@ Aturan keamanan penting:
    - [0001_initial_schema.sql](../supabase/migrations/0001_initial_schema.sql) (8 tabel awal + RLS)
    - [0002_grant_service_role.sql](../supabase/migrations/0002_grant_service_role.sql) (hak tulis eksplisit untuk `service_role` pada skrip seed)
    - [0003_skill_verifications.sql](../supabase/migrations/0003_skill_verifications.sql) (tabel opsional progres verifikasi kuis + RLS)
+   - [0004_material_progress.sql](../supabase/migrations/0004_material_progress.sql) (tabel opsional progres materi selesai + RLS)
 
 ### Opsi B: Melalui Supabase CLI
 Jika Supabase CLI sudah terpasang di lokal:
@@ -68,14 +69,15 @@ where schemaname = 'public'
     'learning_resources',
     'saved_analyses',
     'learning_progress',
-    'skill_verifications'
+    'skill_verifications',
+    'material_progress'
   )
 order by tablename;
 ```
 
-Pastikan seluruh **9 tabel** tampil dengan `rowsecurity = true`:
+Pastikan seluruh **10 tabel** tampil dengan `rowsecurity = true`:
 - **6 tabel publik (read-only bagi `anon` dan `authenticated`):** `dataset_snapshots`, `roles`, `skills`, `role_skill_metrics`, `role_work_mode_stats`, `learning_resources`.
-- **3 tabel privat (hanya `authenticated`, terisolasi per `auth.uid() = user_id`):** `saved_analyses`, `learning_progress`, `skill_verifications`.
+- **4 tabel privat (hanya `authenticated`, terisolasi per `auth.uid() = user_id`):** `saved_analyses`, `learning_progress`, `skill_verifications`, `material_progress`.
 
 ---
 

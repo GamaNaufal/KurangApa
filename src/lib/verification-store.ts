@@ -136,3 +136,81 @@ export async function saveSkillVerification(
 
   return merged;
 }
+
+/**
+ * Merges guest localStorage quiz verifications into the authenticated user's
+ * Supabase skill_verifications table (preserving highest score & sticky pass).
+ * Returns the number of records pushed. Never throws so auth login stays resilient.
+ */
+export async function syncLocalVerificationsToSupabase(
+  userId: string
+): Promise<number> {
+  if (!userId || !isSupabaseDataSourceEnabled()) return 0;
+  const local = readLocalVerifications();
+  const entries = Object.values(local);
+  if (entries.length === 0) return 0;
+
+  try {
+    const supabase = createSupabaseBrowserClient();
+    const { data, error: readErr } = await supabase
+      .from("skill_verifications")
+      .select(
+        "skill_id, best_score, correct_count, total_questions, passed, verified_at"
+      )
+      .eq("user_id", userId);
+    if (readErr) return 0;
+
+    const remoteMap = new Map<string, SkillVerificationRecord>();
+    for (const row of (data ?? []) as Array<{
+      skill_id: string;
+      best_score: number;
+      correct_count: number;
+      total_questions: number;
+      passed: boolean;
+      verified_at: string;
+    }>) {
+      remoteMap.set(row.skill_id, {
+        skillId: row.skill_id,
+        bestScore: Number(row.best_score),
+        correctCount: Number(row.correct_count),
+        totalQuestions: Number(row.total_questions),
+        passed: Boolean(row.passed),
+        verifiedAt: row.verified_at,
+      });
+    }
+
+    let synced = 0;
+    const mergedLocal: Record<string, SkillVerificationRecord> = { ...local };
+    for (const rec of entries) {
+      const existingRemote = remoteMap.get(rec.skillId);
+      const merged = mergeVerificationRecord(existingRemote, rec);
+      mergedLocal[rec.skillId] = merged;
+
+      const changed =
+        !existingRemote ||
+        merged.bestScore > existingRemote.bestScore ||
+        (merged.passed && !existingRemote.passed);
+      if (changed) {
+        const { error: upsertErr } = await supabase
+          .from("skill_verifications")
+          .upsert(
+            {
+              user_id: userId,
+              skill_id: merged.skillId,
+              best_score: merged.bestScore,
+              correct_count: merged.correctCount,
+              total_questions: merged.totalQuestions,
+              passed: merged.passed,
+              verified_at: merged.verifiedAt,
+            },
+            { onConflict: "user_id,skill_id" }
+          );
+        if (!upsertErr) synced += 1;
+      }
+    }
+    writeLocalVerifications(mergedLocal);
+    return synced;
+  } catch {
+    return 0;
+  }
+}

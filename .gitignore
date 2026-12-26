@@ -16,8 +16,9 @@ __pycache__/
 .env*.local
 .env
 
-# Raw large datasets (keep sample & processed artifacts)
+# Raw large datasets (keep sample & processed aggregate artifacts)
 data/raw/*.csv
+data/processed/jobs_clean.csv
 
 # Logs & misc
 npm-debug.log*

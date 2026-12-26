@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { QUIZ_PASS_PERCENT, SKILL_QUIZZES } from "@/data/skill-quizzes";
+import { mergeCompletedMaterials } from "@/lib/learning-plan";
 import { mergeVerificationRecord } from "@/lib/verification-store";
 
 describe("skill-quizzes bank and verification merge", () => {
@@ -16,9 +17,10 @@ describe("skill-quizzes bank and verification merge", () => {
     );
 
     const quizEntries = Object.values(SKILL_QUIZZES);
-    expect(quizEntries.length).toBeGreaterThanOrEqual(15);
+    expect(quizEntries.length).toBeGreaterThanOrEqual(40);
     expect(QUIZ_PASS_PERCENT).toBe(67);
 
+    const answerDist = [0, 0, 0, 0];
     for (const quiz of quizEntries) {
       expect(validSkillIds.has(quiz.skillId)).toBe(true);
       expect(quiz.questions).toHaveLength(3);
@@ -26,12 +28,26 @@ describe("skill-quizzes bank and verification merge", () => {
         expect(q.options).toHaveLength(4);
         expect(q.correctIndex).toBeGreaterThanOrEqual(0);
         expect(q.correctIndex).toBeLessThanOrEqual(3);
+        answerDist[q.correctIndex] += 1;
         expect(q.prompt.trim().length).toBeGreaterThan(10);
         expect(q.explanation.trim().length).toBeGreaterThan(10);
         expect(q.prompt).not.toContain("—");
         expect(q.explanation).not.toContain("—");
       }
     }
+    // Verify options A/B/C/D are well balanced (no single-letter bias)
+    for (const count of answerDist) {
+      expect(count).toBeGreaterThanOrEqual(20);
+    }
+  });
+
+  test("mergeCompletedMaterials unions local and remote true entries", () => {
+    expect(
+      mergeCompletedMaterials({ sql: true, python: false }, { git: true })
+    ).toEqual({
+      sql: true,
+      git: true,
+    });
   });
 
   test("mergeVerificationRecord preserves highest score and sticky passed status", () => {

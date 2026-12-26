@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
+import { syncLocalMaterialsToSupabase } from "@/lib/learning-plan";
 import { syncLocalProgressToSupabase } from "@/lib/progress-sync";
 import { LocalProgressRepository } from "@/lib/repositories/local-progress-repo";
 import { SupabaseProgressRepository } from "@/lib/repositories/supabase-progress-repo";
 import type { ProgressRepository } from "@/lib/repositories/types";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isSupabaseDataSourceEnabled } from "@/lib/supabase/config";
+import { syncLocalVerificationsToSupabase } from "@/lib/verification-store";
 
 interface UseSupabaseAuthState {
   authEnabled: boolean;
@@ -55,14 +57,33 @@ export function useSupabaseAuth(): UseSupabaseAuthState {
             supabase,
             nextUser.id
           );
-          const { syncedAnalysesCount, syncedProgressCount } =
-            await syncLocalProgressToSupabase({
-              localRepo: fallbackLocalRepo,
-              remoteRepo,
-            });
-          if (active && (syncedAnalysesCount > 0 || syncedProgressCount > 0)) {
+          const [{ syncedAnalysesCount, syncedProgressCount }, syncedMaterials, syncedVerifications] =
+            await Promise.all([
+              syncLocalProgressToSupabase({
+                localRepo: fallbackLocalRepo,
+                remoteRepo,
+              }),
+              syncLocalMaterialsToSupabase(nextUser.id),
+              syncLocalVerificationsToSupabase(nextUser.id),
+            ]);
+          if (
+            active &&
+            (syncedAnalysesCount > 0 ||
+              syncedProgressCount > 0 ||
+              syncedMaterials > 0 ||
+              syncedVerifications > 0)
+          ) {
+            const parts: string[] = [];
+            if (syncedAnalysesCount > 0)
+              parts.push(`${syncedAnalysesCount} program belajar`);
+            if (syncedProgressCount > 0)
+              parts.push(`${syncedProgressCount} progres`);
+            if (syncedMaterials > 0)
+              parts.push(`${syncedMaterials} materi selesai`);
+            if (syncedVerifications > 0)
+              parts.push(`${syncedVerifications} hasil kuis`);
             setSyncMessage(
-              `Sinkronisasi selesai: ${syncedAnalysesCount} program belajar dan ${syncedProgressCount} progres digabung ke akunmu.`
+              `Sinkronisasi selesai: ${parts.join(", ")} digabung ke akunmu.`
             );
           }
         } catch {
